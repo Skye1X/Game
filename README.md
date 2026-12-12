@@ -9,7 +9,8 @@ A D&D-style fantasy questing app with deep character customization, drawn in an 
 - Sculpted, rigged human bodies (two bases) with body sliders for height, build, shoulders, hips and head size
 - Layered streetwear generated from the body mesh so it moves with the rig: tees, hoodies, cropped hoodies, bombers, varsity and denim jackets, flannels, puffer vests, joggers, track pants, jeans, cargo shorts, leggings, pleated skirts, high-tops, runners, boots and slides
 - Headwear, headphones, backpack, chain, gloves, plus fantasy gear: weapons, shields, pauldrons, bracers, capes, horns, elf ears, tails, wings and magic auras
-- 10 races, 12 classes, 6 poses, 27-point ability score buy, saves and shareable hero codes
+- Face sculpting (width, jaw, chin, cheekbones, eye size, spacing and tilt, brows, nose, lips, mouth), makeup, freckles, stubble shadow and face paint
+- 10 races, 11 classes, 6 poses, saves and shareable hero codes
 - Comic FX: halftone shading, off-register print colour, wobbly ink outlines, stepped "on twos" animation, comic backgrounds including a rooftop skyline
 
 All characters are original designs.

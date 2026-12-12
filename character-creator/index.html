@@ -125,6 +125,7 @@ const HORNC={Bone:'#eee4c8',Obsidian:'#2a2530',Blood:'#7a1c1c',Gold:'#e3b440',Ic
 const PRINTS={
  'Pulp':{a:'#ffd23f',b:'#ef3e36',rim:'#3fa9f5',key:'#fff3d6'},
  'Neon night':{a:'#2b1055',b:'#ff2e88',rim:'#00e5ff',key:'#ffe4f2'},
+ 'Studio':{a:'#ece8f4',b:'#3a3550',rim:'#5ad1ff',key:'#fffaf2'},
  'Ink and paper':{a:'#f4f1ea',b:'#1b1b1b',rim:'#ffffff',key:'#ffffff'},
  'Toxic':{a:'#c6ff3d',b:'#16503c',rim:'#ff4fd8',key:'#f4ffe0'},
  'Sunset':{a:'#ff9a3c',b:'#6e1d5a',rim:'#ffe066',key:'#ffe8d0'},
@@ -149,7 +150,6 @@ const CLASSES={
  rogue:{l:'Rogue',die:8,p:'DEX',ac:14,set:{top:'hoodie',outer:'none',bottom:'joggers',shoes:'runners',headwear:'none',pauld:'none',bracers:true,cape:'none',main:'dagger',off:'dagger',aura:'none',pose:'sneak',cTop:'#1c1b20',cOut:'#3d4048',cBot:'#3d4048',cShoe:'#e94f37',metal:'Blackiron'}},
  cleric:{l:'Cleric',die:8,p:'WIS',ac:18,set:{top:'longsleeve',outer:'puffer',bottom:'jeans',shoes:'boots',headwear:'none',pauld:'plate',bracers:false,cape:'long',main:'mace',off:'shield',aura:'holy',pose:'idle',cTop:'#f4f1ea',cOut:'#f2a516',cBot:'#2f4fb3',cShoe:'#5a4632',metal:'Gold'}},
  ranger:{l:'Ranger',die:10,p:'DEX',ac:14,set:{top:'hoodie',outer:'flannel',bottom:'cargo',shoes:'boots',headwear:'none',pauld:'leather',bracers:true,cape:'short',main:'bow',off:'none',aura:'leaves',pose:'idle',cTop:'#3d4048',cOut:'#2f5d34',cBot:'#7a8c3a',cShoe:'#5a4632',metal:'Bronze'}},
- barbarian:{l:'Barbarian',die:12,p:'STR',ac:14,set:{top:'tank',outer:'none',bottom:'cargo',shoes:'boots',headwear:'none',pauld:'spiked',bracers:true,cape:'tattered',main:'axe',off:'none',aura:'flames',pose:'heroic',cTop:'#1c1b20',cOut:'#5a4632',cBot:'#5a4632',cShoe:'#1c1b20',metal:'Blackiron'}},
  bard:{l:'Bard',die:8,p:'CHA',ac:13,set:{top:'tee',outer:'varsity',bottom:'jeans',shoes:'hightops',headwear:'cap',pauld:'none',bracers:false,cape:'none',main:'lute',off:'none',aura:'sparks',pose:'idle',cTop:'#f4f1ea',cOut:'#c2185b',cBot:'#2f4fb3',cShoe:'#f2a516',metal:'Gold'}},
  paladin:{l:'Paladin',die:10,p:'STR',ac:18,set:{top:'longsleeve',outer:'bomber',bottom:'joggers',shoes:'boots',headwear:'none',pauld:'plate',bracers:true,cape:'long',main:'greatsword',off:'none',aura:'holy',pose:'heroic',cTop:'#f4f1ea',cOut:'#f4f1ea',cBot:'#2f4fb3',cShoe:'#cfc6b0',metal:'Silver'}},
  warlock:{l:'Warlock',die:8,p:'CHA',ac:13,set:{top:'hoodie',outer:'none',bottom:'joggers',shoes:'hightops',headwear:'hood',pauld:'none',bracers:false,cape:'none',main:'wand',off:'orb',aura:'shadow',pose:'casting',cTop:'#5b2a86',cOut:'#1c1b20',cBot:'#1c1b20',cShoe:'#1fa68a',metal:'Blackiron'}},
@@ -168,6 +168,7 @@ const OPTS={
  bodyT:[['f','Body A'],['m','Body B']],
  pose:[['idle','Easy stance'],['chill','Chill'],['heroic','Heroic'],['ready','Battle ready'],['casting','Spellcasting'],['sneak','Sneaking']],
  eyes:[['normal','Natural'],['glow','Glowing']],
+ mark:[['none','None'],['war','War paint'],['band','Eye band'],['scar','Scar'],['runes','Rune lines'],['half','Half-face paint'],['tears','Tear streaks']],
  hair:Object.entries(HAIRS),
  ears:[['none','Human'],['pointed','Pointed'],['long','Long elven']],
  horns:[['none','None'],['nubs','Nubs'],['ram','Ram'],['swept','Swept'],['demon','Demon'],['antlers','Antlers']],
@@ -183,7 +184,7 @@ const OPTS={
  cape:[['none','None'],['short','Short'],['long','Long'],['tattered','Tattered']],
  main:[['none','Bare hands'],['sword','Sword'],['greatsword','Greatsword'],['axe','Axe'],['hammer','Warhammer'],['mace','Mace'],['spear','Spear'],['dagger','Dagger'],['staff','Staff'],['wand','Wand'],['bow','Bow'],['lute','Lute']],
  off:[['none','Empty'],['shield','Round shield'],['dagger','Dagger'],['tome','Spellbook'],['orb','Orb'],['lantern','Lantern'],['torch','Torch']],
- bgStyle:[['4','Rooftops'],['0','Dots'],['1','Burst'],['2','Speed lines'],['3','Stripes']],
+ bgStyle:[['5','Studio'],['4','Rooftops'],['0','Dots'],['1','Burst'],['2','Speed lines'],['3','Stripes']],
  fps:[['24','On ones'],['12','On twos'],['8','On threes']]
 };
 const DEF={name:'Juno Brightwater',race:'human',cls:'rogue',back:'Street kid',align:'Chaotic good',level:1,
@@ -192,15 +193,17 @@ const DEF={name:'Juno Brightwater',race:'human',cls:'rogue',back:'Street kid',al
  top:'hoodie',outer:'none',bottom:'cargo',shoes:'hightops',headwear:'none',phones:true,backpack:true,chain:false,gloves:false,pauld:'none',bracers:false,cape:'none',
  main:'dagger',off:'dagger',aura:'none',pose:'ready',
  cTop:'#f2a516',cOut:'#3d4048',cBot:'#7a8c3a',cShoe:'#f4f1ea',cAcc:'#1fa68a',metal:'Steel',fx:'#29e0ff',
- print:'Neon night',bgStyle:'4',dot:6,mis:.55,ol:1,fps:'12',grain:.5,boil:true,
- stats:{STR:10,DEX:15,CON:14,INT:12,WIS:8,CHA:13}};
+ print:'Studio',bgStyle:'5',dot:6,mis:.55,ol:1,fps:'12',grain:.5,boil:true,
+ stats:{STR:10,DEX:15,CON:14,INT:12,WIS:8,CHA:13},
+ fWidth:0,fJaw:0,fChin:0,fCheek:0,fEye:0,fEyeGap:0,fTilt:0,fBrow:0,fBrowT:0,fNoseW:0,fNoseL:0,fLips:0,fMouth:0,
+ lipC:'#b8434f',lipA:0,shadC:'#5b2a86',shadA:0,blush:0,freckles:.6,stubble:0,mark:'none',paintC:'#29e0ff'};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(DEF);
-try{const v=localStorage.getItem('qb2-current');if(v){const o=JSON.parse(v);S=Object.assign(clone(DEF),o);S.stats=Object.assign({},DEF.stats,o.stats)}}catch(e){}
+try{const v=localStorage.getItem('qb3-current');if(v){const o=JSON.parse(v);S=Object.assign(clone(DEF),o);S.stats=Object.assign({},DEF.stats,o.stats)}}catch(e){}
 
 /* ================= renderer ================= */
 const cv=$('#cv'),panel=$('#panel');
-const R3=new THREE.WebGLRenderer({canvas:cv,antialias:false});
+let R3;try{R3=new THREE.WebGLRenderer({canvas:cv,antialias:false})}catch(e){$('#loadTxt').textContent='This browser could not start 3D graphics. Try turning on hardware acceleration, or open the page in Chrome, Edge or Safari.';throw e}
 R3.outputColorSpace=THREE.LinearSRGBColorSpace;R3.setClearColor(0x000000,0);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(26,1,.05,60);
@@ -230,6 +233,29 @@ const toon=(c,ds)=>{const k=c+(ds?'d':'');return TM[k]||(TM[k]=new THREE.MeshToo
 const basic=c=>BM[c]||(BM[c]=new THREE.MeshBasicMaterial({color:new THREE.Color(c)}));
 const clothMat=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:grad});
 const clothMatDS=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:grad,side:THREE.DoubleSide});
+const FACEU={uEL:{value:new THREE.Vector3()},uER:{value:new THREE.Vector3()},uMo:{value:new THREE.Vector3()},uNo:{value:new THREE.Vector3()},uLip:{value:new THREE.Vector4()},uShad:{value:new THREE.Vector4()},uPaint:{value:new THREE.Vector4()},uFrk:{value:0},uBlush:{value:0},uMark:{value:0},uStub:{value:new THREE.Vector4()}};
+const skinPatch=sh=>{Object.assign(sh.uniforms,FACEU);
+ sh.vertexShader='varying vec3 vB;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB=position;');
+ sh.fragmentShader='varying vec3 vB;uniform vec3 uEL,uER,uMo,uNo;uniform vec4 uLip,uShad,uPaint,uStub;uniform float uFrk,uBlush,uMark;\nfloat fh(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}\n'+sh.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
+ vec4 sampledDiffuseColor=texture2D(map,vMapUv);diffuseColor.rgb*=sampledDiffuseColor.rgb*2.0;
+#endif
+ vec3 p=vB;float front=smoothstep(uNo.z-.075,uNo.z-.045,p.z)*step(uMo.y-.06,p.y)*step(p.y,uEL.y+.05);
+ float ex=min(length((p-uEL)*vec3(1.,1.7,1.)),length((p-uER)*vec3(1.,1.7,1.)));
+ float shd=smoothstep(.03,.014,ex)*smoothstep(uEL.y-.006,uEL.y+.004,p.y)*front;diffuseColor.rgb=mix(diffuseColor.rgb,uShad.rgb,shd*uShad.a);
+ float liner=smoothstep(.019,.014,ex)*(1.-smoothstep(.014,.011,ex))*front;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05),liner*uShad.a*.9);
+ vec3 m=(p-uMo)*vec3(1.,2.3,1.4);float lp=smoothstep(.025,.019,length(m))*front;diffuseColor.rgb=mix(diffuseColor.rgb,uLip.rgb,lp*uLip.a);
+ float bl=smoothstep(.032,.0,length(vec2(abs(p.x)-.047,p.y-(uEL.y-.032))))*front;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.15,.62,.62),bl*uBlush);
+ float fz=step(.86,fh(floor(p*700.)))*smoothstep(.065,.025,length(vec2(p.x,(p.y-(uNo.y+.004))*1.4)))*front;diffuseColor.rgb*=1.-.4*uFrk*fz;
+ float stb=smoothstep(uNo.y-.012,uNo.y-.03,p.y)*smoothstep(uMo.y-.075,uMo.y-.05,p.y)*smoothstep(uNo.z-.11,uNo.z-.06,p.z)*(1.-smoothstep(.015,.01,length((p-uMo)*vec3(1.,2.,1.))));
+ diffuseColor.rgb=mix(diffuseColor.rgb,uStub.rgb,stb*uStub.a*(.6+.4*step(.45,fh(floor(p*1200.)))));
+ float pt=0.;float ax=abs(p.x);
+ if(uMark>.5&&uMark<1.5){pt=step(abs(ax-.032),.0045)*step(uMo.y+.006,p.y)*step(p.y,uEL.y-.012)+step(abs(ax-.046),.0045)*step(uMo.y+.012,p.y)*step(p.y,uEL.y-.014);}
+ else if(uMark<2.5&&uMark>1.5){pt=step(abs(p.y-uEL.y),.017)*step(ax,.07);}
+ else if(uMark<3.5&&uMark>2.5){vec2 q=vec2(p.x-uEL.x,p.y-uEL.y);float d=abs(q.x*.5+q.y*.87);pt=step(d,.0022)*step(length(q),.04);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.2,.2),pt*front);pt=0.;}
+ else if(uMark<4.5&&uMark>3.5){pt=step(abs(ax-.052),.002)*step(uMo.y,p.y)*step(p.y,uEL.y-.02)+step(abs(p.y-(uEL.y-.03)),.002)*step(abs(ax-.052),.012)+step(abs(p.x),.002)*step(uEL.y+.025,p.y)*step(p.y,uEL.y+.055);}
+ else if(uMark<5.5&&uMark>4.5){pt=step(.003,p.x);}
+ else if(uMark<6.5&&uMark>5.5){pt=step(abs(ax-uEL.x),.004)*step(p.y,uEL.y-.012)*step(uMo.y-.02,p.y);}
+ diffuseColor.rgb=mix(diffuseColor.rgb,uPaint.rgb,clamp(pt,0.,1.)*front*uPaint.a);`)};
 const detailPatch=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n vec4 sampledDiffuseColor=texture2D(map,vMapUv);\n diffuseColor.rgb*=sampledDiffuseColor.rgb*2.0;\n#endif')};
 
 function addON(g){const p=g.attributes.position,n=g.attributes.normal,m=new Map(),c=p.count,ks=new Array(c);
@@ -268,8 +294,18 @@ const BFILES={m:'Superhero_Male_FullBody.json',f:'Superhero_Female_FullBody.json
 const bodies={},hairs={};
 const REG=n=>n==='Head'?'head':n==='neck_01'?'neck':/^spine|^clavicle/.test(n)?'torso':n==='pelvis'||n==='root'?'pelvis':/^(upperarm|lowerarm)/.test(n)?'arm':/^(hand|index|middle|ring|pinky|thumb)/.test(n)?'hand':/^(thigh|calf)/.test(n)?'leg':/^(foot|ball)/.test(n)?'foot':'other';
 
+async function loadModel(file){
+ const res=await fetch('assets/'+file);if(!res.ok)throw new Error('Could not load '+file+' ('+res.status+')');
+ const j=await res.json();let bin=new Uint8Array(0);const b0=j.buffers&&j.buffers[0];
+ if(b0&&b0.uri&&b0.uri.startsWith('data:')){const s=atob(b0.uri.slice(b0.uri.indexOf(',')+1));bin=new Uint8Array(s.length);for(let i=0;i<s.length;i++)bin[i]=s.charCodeAt(i);delete b0.uri}
+ let js=new TextEncoder().encode(JSON.stringify(j));const pad=n=>(4-n%4)%4;
+ const jl=js.length+pad(js.length),bl=bin.length+pad(bin.length),out=new Uint8Array(12+8+jl+(bl?8+bl:0)),dv=new DataView(out.buffer);
+ dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.length,true);dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);
+ out.set(js,20);for(let i=js.length;i<jl;i++)out[20+i]=0x20;
+ if(bl){const o=20+jl;dv.setUint32(o,bl,true);dv.setUint32(o+4,0x004E4942,true);out.set(bin,o+8)}
+ manager.itemStart(file);try{return await loader.parseAsync(out.buffer,'assets/')}finally{manager.itemEnd(file)}}
 async function getBody(k){if(bodies[k])return bodies[k];
- const g=await loader.loadAsync('assets/'+BFILES[k]);const sc=g.scene;let body,eyes,brows;
+ const g=await loadModel(BFILES[k]);const sc=g.scene;let body,eyes,brows;
  sc.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;const n=o.material.name;if(/Superhero/i.test(n))body=o;else if(/Eye/.test(n))eyes=o;else brows=o}});
  const skel=body.skeleton,bones={},bind={},bw={};
  sc.updateMatrixWorld(true);
@@ -281,7 +317,7 @@ async function getBody(k){if(bodies[k])return bodies[k];
  const idx0=Uint32Array.from(G.index.array);
  // materials
  const skinTex=body.material.map,nrm=body.material.normalMap;if(skinTex){skinTex.colorSpace=THREE.NoColorSpace;skinTex.needsUpdate=true}
- const skinMat=new THREE.MeshToonMaterial({color:0xffffff,map:skinTex,normalMap:nrm,gradientMap:grad});skinMat.normalScale.set(.8,.8);skinMat.onBeforeCompile=detailPatch;body.material=skinMat;
+ const skinMat=new THREE.MeshToonMaterial({color:0xffffff,map:skinTex,normalMap:nrm,gradientMap:grad});skinMat.normalScale.set(.8,.8);skinMat.onBeforeCompile=skinPatch;body.material=skinMat;
  const eyeTex=eyes.material.map;if(eyeTex){eyeTex.colorSpace=THREE.NoColorSpace;eyeTex.needsUpdate=true}
  const eyeMat=new THREE.MeshBasicMaterial({map:eyeTex,color:0xffffff});eyes.material=eyeMat;
  const browMat=new THREE.MeshToonMaterial({color:0x222222,gradientMap:grad,transparent:true,alphaTest:.4,map:brows.material.map});
@@ -293,9 +329,16 @@ async function getBody(k){if(bodies[k])return bodies[k];
  // head extents from vertices
  let hy=0,hz=-9,hzb=9,hx=0;for(let i=0;i<n;i++)if(rg[i]==='head'){hy=Math.max(hy,pos0[i*3+1]);hz=Math.max(hz,pos0[i*3+2]);hzb=Math.min(hzb,pos0[i*3+2]);hx=Math.max(hx,pos0[i*3])}
  D.ref.top=hy;D.ref.face=hz;D.ref.back=hzb;D.ref.hw=hx;
+
+ D.eyes0=Float32Array.from(eyes.geometry.attributes.position.array);D.brows0=Float32Array.from(brows.geometry.attributes.position.array);
+ const ep=D.eyes0;const eL=[0,0,0,0],eR=[0,0,0,0];for(let i=0;i<ep.length;i+=3){const t=ep[i]>0?eL:eR;t[0]+=ep[i];t[1]+=ep[i+1];t[2]+=ep[i+2];t[3]++}
+ D.eL=new THREE.Vector3(eL[0]/eL[3],eL[1]/eL[3],eL[2]/eL[3]);D.eR=new THREE.Vector3(eR[0]/eR[3],eR[1]/eR[3],eR[2]/eR[3]);
+ let nt=null;for(let i=0;i<n;i++)if(rg[i]==='head'&&Math.abs(pos0[i*3])<.01&&pos0[i*3+1]<D.eL.y&&(!nt||pos0[i*3+2]>nt.z))nt=new THREE.Vector3(pos0[i*3],pos0[i*3+1],pos0[i*3+2]);
+ D.nose=nt;const my=nt.y-.033;let mz=-9;for(let i=0;i<n;i++)if(rg[i]==='head'&&Math.abs(pos0[i*3])<.006&&Math.abs(pos0[i*3+1]-my)<.004)mz=Math.max(mz,pos0[i*3+2]);
+ D.mouth=new THREE.Vector3(0,my,mz);let cy=9;for(let i=0;i<n;i++)if((rg[i]==='head'||rg[i]==='neck')&&Math.abs(pos0[i*3])<.01&&pos0[i*3+2]>mz-.03&&pos0[i*3+1]<my)cy=Math.min(cy,pos0[i*3+1]);D.chin=new THREE.Vector3(0,Math.max(cy,my-.07),mz-.01);
  bodies[k]=D;return D}
 async function getHair(name){if(hairs[name])return hairs[name];
- const g=await loader.loadAsync('assets/'+name+'.json');let m=null;g.scene.traverse(o=>{if(o.isSkinnedMesh&&!m)m=o});
+ const g=await loadModel(name+'.json');let m=null;g.scene.traverse(o=>{if(o.isSkinnedMesh&&!m)m=o});
  const t=m.material.map;if(t){t.colorSpace=THREE.NoColorSpace;t.needsUpdate=true}
  hairs[name]={geo:addON(m.geometry),inv:m.skeleton.boneInverses,names:m.skeleton.bones.map(b=>b.name),bindMatrix:m.bindMatrix.clone(),map:t,nrm:m.material.normalMap};return hairs[name]}
 
@@ -305,6 +348,31 @@ const hairMats={};
 function skinned(geo,mat,skel,bindM,parent){const m=new THREE.SkinnedMesh(geo,mat);m.frustumCulled=false;m.bind(skel,bindM);parent.add(m);
  const o=new THREE.SkinnedMesh(geo,OL);o.frustumCulled=false;o.bind(skel,bindM);m.add(o);extras.push(m);return m}
 
+function faceWarp(a,len,isBody){const E=D.eL,ER=D.eR,No=D.nose,Mo=D.mouth,Ch=D.chin;const f=S;
+ const g=(x,y,z,c,r)=>{const dx=x-c.x,dy=y-c.y,dz=z-c.z;return Math.exp(-(dx*dx+dy*dy+dz*dz)/(r*r))};
+ const fc=new THREE.Vector3(0,E.y-.03,E.z-.05),jw=new THREE.Vector3(0,Ch.y+.025,Mo.z-.05);
+ for(let i=0;i<len;i++){if(isBody&&D.rg[i]!=='head'&&D.rg[i]!=='neck')continue;let x=a[i*3],y=a[i*3+1],z=a[i*3+2];const sx=Math.sign(x)||1;const eye=x>0?E:ER;
+  let w=g(x,y,z,fc,.085);x*=1+f.fWidth*.1*w;
+  w=g(x,y,z,jw,.06);x*=1+f.fJaw*.18*w;
+  w=g(x,y,z,Ch,.035);y+=-f.fChin*.012*w;z+=f.fChin*.008*w;
+  w=g(x,y,z,{x:sx*.046,y:E.y-.026,z:E.z-.025},.028);x+=sx*f.fCheek*.007*w;z+=f.fCheek*.003*w;
+  w=g(x,y,z,eye,.021);const es=1+f.fEye*.22*w;x=eye.x+(x-eye.x)*es;y=eye.y+(y-eye.y)*es;z=eye.z+(z-eye.z)*es;
+  w=g(x,y,z,eye,.03);x+=sx*f.fEyeGap*.006*w;
+  if(f.fTilt){w=g(x,y,z,eye,.026);const an=f.fTilt*.22*w*sx,dx=x-eye.x,dy=y-eye.y;x=eye.x+dx*Math.cos(an)-dy*Math.sin(an);y=eye.y+dx*Math.sin(an)+dy*Math.cos(an)}
+  w=g(x,y,z,{x:sx*.03,y:E.y+.022,z:E.z-.004},.022);y+=f.fBrow*.006*w;
+  w=g(x,y,z,{x:0,y:No.y+.004,z:No.z-.012},.02);x*=1+f.fNoseW*.4*w;
+  w=g(x,y,z,{x:0,y:No.y+.01,z:No.z-.006},.024);z+=f.fNoseL*.012*w;y+=f.fNoseL*.003*w;
+  w=g(x,y,z,Mo,.017);y=Mo.y+(y-Mo.y)*(1+f.fLips*.3*w);z+=f.fLips*.004*w;
+  w=g(x,y,z,Mo,.022);x*=1+f.fMouth*.22*w;
+  a[i*3]=x;a[i*3+1]=y;a[i*3+2]=z}}
+function sculptFace(){const ea=D.eyes.geometry.attributes.position,ba=D.brows.geometry.attributes.position;ea.array.set(D.eyes0);ba.array.set(D.brows0);
+ faceWarp(D.body.geometry.attributes.position.array,D.n,true);faceWarp(ea.array,ea.count,false);faceWarp(ba.array,ba.count,false);
+ const bt=1+S.fBrowT*.5,bc=D.eL.y+.02;for(let i=0;i<ba.count;i++){const y=ba.array[i*3+1];ba.array[i*3+1]=bc+(y-bc)*bt}
+ ea.needsUpdate=true;ba.needsUpdate=true;D.body.geometry.attributes.position.needsUpdate=true;
+ FACEU.uEL.value.copy(D.eL);FACEU.uER.value.copy(D.eR);FACEU.uMo.value.copy(D.mouth);FACEU.uNo.value.copy(D.nose);
+ C.set(S.lipC);FACEU.uLip.value.set(C.r,C.g,C.b,S.lipA);C.set(S.shadC);FACEU.uShad.value.set(C.r,C.g,C.b,S.shadA);C.set(S.paintC);FACEU.uPaint.value.set(C.r,C.g,C.b,S.mark==='none'?0:.92);
+ FACEU.uFrk.value=S.freckles;FACEU.uBlush.value=S.blush;FACEU.uMark.value=['none','war','band','scar','runes','half','tears'].indexOf(S.mark);
+ C.set(shade(S.hairC,.8));C.lerp(new THREE.Color(S.skin),.35);FACEU.uStub.value.set(C.r,C.g,C.b,S.stubble)}
 function reshape(){ // modify bind-pose vertices for build, shoulders, hips
  const t=.78+.44*S.build,sh=.85+.3*S.shoulders,hp=.88+.24*S.hips;
  const P=D.body.geometry.attributes.position,a=P.array,p0=D.pos0,SI=D.body.geometry.attributes.skinIndex,SW=D.body.geometry.attributes.skinWeight,bones=D.skel.bones;
@@ -549,7 +617,7 @@ async function assemble(){
   const yaw0=turn.rotation.y;turn.rotation.y=0;D.scene.scale.setScalar(1);
   for(const n in D.bones){const b=D.bones[n];b.quaternion.copy(D.bind[n].q);b.position.copy(D.bind[n].p);b.scale.set(1,1,1)}
   D.scene.updateMatrixWorld(true);
-  reshape();
+  reshape();sculptFace();
   D.cov=new Uint8Array(D.n);
   buildClothes();
   // hide covered skin
@@ -564,8 +632,9 @@ async function assemble(){
   D.scene.scale.setScalar(S.height);D.bones.Head.scale.setScalar(S.head);
   turn.rotation.y=yaw0;
   applyPose(stepT);
- }catch(e){console.error(e);$('#loadTxt').textContent='Something went wrong loading the hero';}
- building=0;$('#loading').style.display='none';
+   $('#loading').style.display='none';
+ }catch(e){console.error(e);$('#loadTxt').textContent='The hero could not load: '+(e&&e.message||e);$('#loading').style.display='grid'}
+ building=0;
  if(pending){pending=false;assemble()}
 }
 
@@ -618,6 +687,7 @@ vec3 bg(vec2 uv){vec2 px=uv*uRes/uPR;vec2 c=uv-vec2(.5,.56);c.x*=uRes.x/uRes.y;f
  else if(uStyle<1.5){float k=floor(a*3.8197+.5);float ray=step(.5,fract(a*3.8197*2.+h(vec2(k,0.))*.3));col=mix(uA,uB,ray*smoothstep(.12,.45,r));col=mix(col,uB,dots(px,uDot,.785,smoothstep(.0,.9,r)*.6)*(1.-ray));}
  else if(uStyle<2.5){float y=floor(px.y/4.);float n=h(vec2(y,floor(uT*1.5)));float ln=step(.78,n)*smoothstep(.15,.7,abs(c.x)+n*.2);col=mix(uA,uB,ln);col=mix(col,uB,dots(px,uDot,.3,smoothstep(.3,1.,abs(c.x)))*.5);}
  else if(uStyle<3.5){float st=step(.5,fract((px.x+px.y)/(uDot*3.)));col=mix(uA,mix(uA,uB,.35),st);col=mix(col,uB,dots(px,uDot,.785,smoothstep(.2,1.1,1.-uv.y+r*.3)));}
+ else if(uStyle>4.5){col=mix(uA,mix(uA,uB,.18),dots(px,uDot*1.6,.785,smoothstep(.25,1.05,r)*.7));col=mix(col,mix(uA,uB,.1),smoothstep(.35,.0,uv.y));}
  else{ // rooftops: sky gradient in dots, layered city silhouettes with lit windows
   float sky=smoothstep(.2,1.,uv.y);col=mix(uB,uA,dots(px,uDot*1.3,.785,1.-sky*.9));
   float x=uv.x*uRes.x/uRes.y;
@@ -650,7 +720,7 @@ pScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),post));
 /* ================= camera, interaction, loop ================= */
 let yaw=.3,yawT=.3,vel=0,zoom=1,zoomT=1,close=false,auto=false;
 function frame(){const top=1.85*S.height*Math.max(1,(.94+S.head*.06));const hy=1.66*S.height;
- let ty,hh;if(close){ty=hy-.04*S.height;hh=.34*S.height}else{ty=top*.5;hh=top*.58+.1}
+ let ty,hh;if(close){ty=hy-.04*S.height;hh=.34*S.height}else{ty=top*.5;hh=top*.52+.05}
  return{ty,d:hh/Math.tan(THREE.MathUtils.degToRad(13))*zoom}}
 let drag=null;
 panel.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:yawT,lx:e.clientX};panel.setPointerCapture(e.pointerId);$('#hint').style.opacity=0});
@@ -684,12 +754,22 @@ const SW2=['#8a3cff','#29e0ff','#3fbf6a','#ff2e88','#ff7a1a','#ffe14d','#e0302c'
 const TABS={
  origin:{l:'Origin',c:[{t:'text',k:'name',l:'Hero name'},
   {t:'big',k:'race',l:'Race',o:Object.entries(RACES).map(([k,v])=>[k,v.l,v.d]),f:v=>Object.assign(S,RACES[v].set)},
-  {t:'big',k:'cls',l:'Class',o:Object.entries(CLASSES).map(([k,v])=>[k,v.l,'d'+v.die+' · '+v.p]),f:v=>{Object.assign(S,CLASSES[v].set);suggestStats()}},
-  {t:'chips',k:'back',l:'Background',o:BACKS.map(b=>[b,b])},{t:'chips',k:'align',l:'Alignment',o:ALIGN.map(b=>[b,b])},{t:'range',k:'level',l:'Level',min:1,max:20,st:1}]},
+  {t:'big',k:'cls',l:'Class',o:Object.entries(CLASSES).map(([k,v])=>[k,v.l,'d'+v.die+' · '+v.p]),f:v=>{Object.assign(S,CLASSES[v].set);suggestStats()}}]},
  body:{l:'Body',c:[{t:'chips',k:'bodyT',l:'Body base',o:OPTS.bodyT},{t:'range',k:'height',l:'Height',min:.6,max:1.2,st:.01},{t:'range',k:'build',l:'Build',min:0,max:1,st:.01,lo:'Lean',hi:'Powerful'},
   {t:'range',k:'shoulders',l:'Shoulders',min:0,max:1,st:.01,lo:'Narrow',hi:'Broad'},{t:'range',k:'hips',l:'Hips',min:0,max:1,st:.01,lo:'Narrow',hi:'Wide'},{t:'range',k:'head',l:'Head size',min:.85,max:1.35,st:.01},
   {t:'sw',k:'skin',l:'Skin',o:SKIN},{t:'chips',k:'pose',l:'Pose',o:OPTS.pose}]},
- face:{l:'Face',c:[{t:'chips',k:'eyes',l:'Eyes',o:OPTS.eyes},{t:'sw',k:'eyeC',l:'Eye colour',o:EYES},{t:'chips',k:'ears',l:'Ears',o:OPTS.ears},{t:'tog',k:'tusks',l:'Tusks'}]},
+ face:{l:'Face',c:[{t:'btns'},{t:'head',l:'Shape'},
+  {t:'range',k:'fWidth',l:'Face width',min:-1,max:1,st:.01,lo:'Narrow',hi:'Wide'},{t:'range',k:'fJaw',l:'Jaw',min:-1,max:1,st:.01,lo:'Soft',hi:'Square'},{t:'range',k:'fChin',l:'Chin',min:-1,max:1,st:.01,lo:'Short',hi:'Long'},{t:'range',k:'fCheek',l:'Cheekbones',min:-1,max:1,st:.01,lo:'Flat',hi:'High'},
+  {t:'head',l:'Eyes'},{t:'range',k:'fEye',l:'Eye size',min:-1,max:1,st:.01,lo:'Small',hi:'Big'},{t:'range',k:'fEyeGap',l:'Eye spacing',min:-1,max:1,st:.01,lo:'Close',hi:'Wide'},{t:'range',k:'fTilt',l:'Eye tilt',min:-1,max:1,st:.01,lo:'Down',hi:'Up'},
+  {t:'chips',k:'eyes',l:'Eye style',o:OPTS.eyes},{t:'sw',k:'eyeC',l:'Eye colour',o:EYES},
+  {t:'head',l:'Brows, nose and mouth'},{t:'range',k:'fBrow',l:'Brow height',min:-1,max:1,st:.01,lo:'Low',hi:'High'},{t:'range',k:'fBrowT',l:'Brow thickness',min:-1,max:1,st:.01,lo:'Thin',hi:'Thick'},
+  {t:'range',k:'fNoseW',l:'Nose width',min:-1,max:1,st:.01,lo:'Narrow',hi:'Wide'},{t:'range',k:'fNoseL',l:'Nose length',min:-1,max:1,st:.01,lo:'Short',hi:'Long'},
+  {t:'range',k:'fLips',l:'Lips',min:-1,max:1,st:.01,lo:'Thin',hi:'Full'},{t:'range',k:'fMouth',l:'Mouth width',min:-1,max:1,st:.01,lo:'Narrow',hi:'Wide'},
+  {t:'head',l:'Skin details and makeup'},{t:'range',k:'freckles',l:'Freckles',min:0,max:1,st:.01},{t:'range',k:'blush',l:'Blush',min:0,max:1,st:.01},{t:'range',k:'stubble',l:'Stubble shadow',min:0,max:1,st:.01},
+  {t:'range',k:'shadA',l:'Eyeliner and shadow',min:0,max:1,st:.01},{t:'sw',k:'shadC',l:'Eyeshadow colour',o:['#1c1b20','#5b2a86','#2f4fb3','#1fa68a','#c2185b','#e94f37','#f2a516','#8b5a2b']},
+  {t:'range',k:'lipA',l:'Lip colour strength',min:0,max:1,st:.01},{t:'sw',k:'lipC',l:'Lip colour',o:['#b8434f','#8e1f3a','#e94f6a','#c46a4f','#5b2a86','#1c1b20','#2f4fb3','#f2a516']},
+  {t:'head',l:'Markings and features'},{t:'chips',k:'mark',l:'Face paint and marks',o:OPTS.mark},{t:'sw',k:'paintC',l:'Paint colour',o:['#29e0ff','#e0302c','#f4f1ea','#1c1b20','#f2a516','#8a3cff','#3fbf6a','#ff2e88']},
+  {t:'chips',k:'ears',l:'Ears',o:OPTS.ears},{t:'tog',k:'tusks',l:'Tusks'}]},
  hair:{l:'Hair',c:[{t:'chips',k:'hair',l:'Hairstyle',o:OPTS.hair},{t:'sw',k:'hairC',l:'Hair colour',o:HAIR},{t:'tog',k:'beard',l:'Beard'}]},
  fits:{l:'Fits',c:[{t:'chips',k:'top',l:'Top',o:OPTS.top},{t:'chips',k:'outer',l:'Jacket',o:OPTS.outer},{t:'chips',k:'bottom',l:'Bottoms',o:OPTS.bottom},{t:'chips',k:'shoes',l:'Shoes',o:OPTS.shoes},{t:'chips',k:'headwear',l:'Headwear',o:OPTS.headwear},
   {t:'tog',k:'phones',l:'Headphones'},{t:'tog',k:'backpack',l:'Backpack'},{t:'tog',k:'chain',l:'Chain'},{t:'tog',k:'gloves',l:'Fingerless gloves'}]},
@@ -701,7 +781,6 @@ const TABS={
  style:{l:'Comic FX',c:[{t:'chips',k:'print',l:'Print palette',o:Object.keys(PRINTS).map(k=>[k,k])},{t:'chips',k:'bgStyle',l:'Panel background',o:OPTS.bgStyle},
   {t:'chips',k:'fps',l:'Animation frame rate',o:OPTS.fps},{t:'range',k:'dot',l:'Halftone dot size',min:3,max:14,st:.5},{t:'range',k:'mis',l:'Print misregistration',min:0,max:1.6,st:.01},
   {t:'range',k:'ol',l:'Ink line weight',min:0,max:2.4,st:.05},{t:'range',k:'grain',l:'Paper grain',min:0,max:1.5,st:.05},{t:'tog',k:'boil',l:'Wobbly hand-drawn lines'}]},
- stats:{l:'Stats',c:[{t:'stats'}]},
  saves:{l:'Saves',c:[{t:'saves'}]}
 };
 let tab='origin';
@@ -714,6 +793,8 @@ function ctl(c){
  if(c.t==='sw')return`<div class="grp"><div class="lab">${c.l}<span>${esc(S[c.k])}</span></div><div class="chips">${c.o.map(o=>`<button class="sw" style="background:${o}" aria-label="${c.l} ${o}" aria-pressed="${S[c.k]===o}" data-k="${c.k}" data-v="${o}"></button>`).join('')}<label class="swc" title="Custom colour">+<input type="color" data-k="${c.k}" value="${esc(S[c.k])}" aria-label="Custom ${c.l}"></label></div></div>`;
  if(c.t==='range')return`<div class="grp"><label class="lab" for="i-${c.k}">${c.l}<span id="v-${c.k}">${fmt(c,S[c.k])}</span></label><input type="range" id="i-${c.k}" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.st}" value="${S[c.k]}"></div>`;
  if(c.t==='tog')return`<button class="chip" style="margin:0 6px 10px 0" aria-pressed="${!!S[c.k]}" data-k="${c.k}" data-tog="1">${c.l}: ${S[c.k]?'on':'off'}</button>`;
+ if(c.t==='head')return`<h2 style="font-size:24px;margin:18px 0 8px;border-bottom:3px solid var(--line)">${c.l}</h2>`;
+ if(c.t==='btns')return`<div class="bar" style="margin:0 0 6px"><button class="btn hot" id="rface">Random face</button><button class="btn" id="cface">Reset face</button></div>`;
  if(c.t==='stats')return statsUI();if(c.t==='saves')return savesUI();}
 const mod=v=>Math.floor((v-10)/2),sg=n=>(n>=0?'+':'')+n;
 const spent=()=>STATS.reduce((a,s)=>a+COST[S.stats[s]],0);
@@ -727,10 +808,10 @@ function slots(){try{return JSON.parse(localStorage.getItem('qb2-slots')||'[]')}
 function savesUI(){const sl=slots();return`<div class="lab">Saved heroes<span>${sl.length} of 8</span></div><div class="slots">${sl.length?sl.map((h,i)=>`<div class="slot"><span>${esc(h.name)} · ${esc(RACES[h.race]?.l||'')} ${esc(CLASSES[h.cls]?.l||'')}</span><button class="chip" data-load="${i}">Load</button><button class="chip" data-del="${i}">Delete</button></div>`).join(''):'<p class="note">No saved heroes yet. Hit Save hero under the panel.</p>'}</div>
  <div class="grp" style="margin-top:16px"><div class="lab">Hero code<span>copy to share, paste to load</span></div><textarea id="code" aria-label="Hero code"></textarea><div class="bar"><button class="btn" id="copy">Copy code</button><button class="btn" id="paste">Load pasted code</button><button class="btn" id="fresh">Start over</button></div><p class="note" id="codeMsg">Saves stay in this browser only. Models: Universal Base Characters by Quaternius, CC0.</p></div>`}
 function render(){tabsUI();$('#body').innerHTML=TABS[tab].c.map(ctl).join('');if(tab==='saves')$('#code').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
-function caption(){const r=RACES[S.race],c=CLASSES[S.cls];$('#capName').textContent=S.name||'Nameless hero';$('#capSub').textContent=`the ${r?r.l:''} ${c?c.l:''} · ${S.back}`;$('#tag').textContent=`Lv ${S.level} · ${S.align}`}
+function caption(){const r=RACES[S.race],c=CLASSES[S.cls];$('#capName').textContent=S.name||'Nameless hero';$('#capSub').textContent=`the ${r?r.l:''} ${c?c.l:''}`;$('#tag').textContent=(S.bodyT==='f'?'Body A':'Body B')+' · '+(OPTS.pose.find(p=>p[0]===S.pose)||['',''])[1]}
 const undo=[];const snap=()=>{undo.push(JSON.stringify(S));if(undo.length>60)undo.shift()};
 let bT=0;function rebuild(kind){caption();applyStyle();persist();clearTimeout(bT);bT=setTimeout(assemble,kind==='range'?60:0)}
-function persist(){try{localStorage.setItem('qb2-current',JSON.stringify(S))}catch(e){}}
+function persist(){try{localStorage.setItem('qb3-current',JSON.stringify(S))}catch(e){}}
 const kindOf=k=>{for(const[t,v]of Object.entries(TABS))if(v.c.some(c=>c.k===k))return t;return'style'};
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render();if(['face','hair'].includes(tab))close=true;$('#view').textContent=close?'Full body':'Close-up';$('#t-'+tab)?.focus()});
 $('#body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -738,6 +819,9 @@ $('#body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(POSTONLY.includes(k)){applyStyle();caption();persist()}else rebuild();sfx(kindOf(k));return}
  if(b.dataset.tog){snap();S[b.dataset.k]=!S[b.dataset.k];render();if(POSTONLY.includes(b.dataset.k)){applyStyle();persist()}else rebuild();sfx(kindOf(b.dataset.k));return}
  if(b.dataset.st){const s=b.dataset.st,v=S.stats[s]+ +b.dataset.d;if(v<8||v>15)return;const old=S.stats[s];S.stats[s]=v;if(spent()>27){S.stats[s]=old;return}S.stats[s]=old;snap();S.stats[s]=v;render();persist();if(v===15)sfx('stats');return}
+ const FK=['fWidth','fJaw','fChin','fCheek','fEye','fEyeGap','fTilt','fBrow','fBrowT','fNoseW','fNoseL','fLips','fMouth'];
+ if(b.id==='rface'){snap();FK.forEach(k=>S[k]=+((Math.random()*2-1)*.8).toFixed(2));S.freckles=+(Math.random()*.8).toFixed(2);S.eyeC=pick(EYES.slice(0,6));render();rebuild();sfx('face');return}
+ if(b.id==='cface'){snap();FK.forEach(k=>S[k]=0);render();rebuild();sfx('face');return}
  if(b.id==='sugg'){snap();suggestStats();render();persist();sfx('stats');return}
  if(b.id==='reset8'){snap();STATS.forEach(s=>S.stats[s]=8);render();persist();return}
  if(b.dataset.load){const h=slots()[+b.dataset.load];if(h){snap();S=Object.assign(clone(DEF),h);render();rebuild();sfx('roll')}return}
@@ -747,8 +831,8 @@ $('#body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.id==='fresh'){snap();S=clone(DEF);render();rebuild();sfx('roll');return}});
 $('#body').addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k)return;
  if(el.type==='range'){if(!el._s){snap();el._s=1}S[k]=+el.value;const c=TABS[tab].c.find(c=>c.k===k);$('#v-'+k).textContent=fmt(c,S[k]);
-  if(POSTONLY.includes(k)){applyStyle();caption();persist()}else if(k==='height'||k==='head'){if(D){D.scene.scale.setScalar(S.height);D.bones.Head.scale.setScalar(S.head)}persist()}else rebuild('range')}
- else if(el.type==='color'){S[k]=el.value;rebuild('range')}
+  if(POSTONLY.includes(k)){applyStyle();caption();persist()}else if(k[0]==='f'&&k.length>2&&k[1]===k[1].toUpperCase()||['freckles','blush','stubble','shadA','lipA'].includes(k)){if(D&&!building){sculptFace()}persist()}else if(k==='height'||k==='head'){if(D){D.scene.scale.setScalar(S.height);D.bones.Head.scale.setScalar(S.head)}persist()}else rebuild('range')}
+ else if(el.type==='color'){S[k]=el.value;if(['lipC','shadC','paintC'].includes(k)&&D){sculptFace();persist()}else rebuild('range')}
  else if(el.type==='text'){S[k]=el.value;caption();persist()}});
 $('#body').addEventListener('change',e=>{const el=e.target;if(el.type==='range'){el._s=0;sfx(kindOf(el.dataset.k))}if(el.type==='color'){snap();render();sfx('colors')}});
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -761,7 +845,7 @@ function randomHero(){snap();const r=pick(Object.keys(RACES)),c=pick(Object.keys
  S.top=pick(OPTS.top.slice(1))[0];if(Math.random()<.5)S.outer=pick(OPTS.outer)[0];S.bottom=pick(OPTS.bottom)[0];S.shoes=pick(OPTS.shoes.slice(0,4))[0];
  S.cTop=pick(CLOTH);S.cOut=pick(CLOTH);S.cBot=pick(CLOTH);S.cShoe=pick(CLOTH);S.cAcc=pick(CLOTH);S.fx=pick(SW2.slice(0,6));
  S.phones=Math.random()<.35;S.backpack=Math.random()<.3;S.chain=Math.random()<.25;
- if(Math.random()<.4)S.print=pick(Object.keys(PRINTS));if(Math.random()<.35)S.bgStyle=pick(OPTS.bgStyle)[0];
+  ['fWidth','fJaw','fChin','fCheek','fEye','fEyeGap','fTilt','fBrow','fBrowT','fNoseW','fNoseL','fLips','fMouth'].forEach(k=>S[k]=+((Math.random()*2-1)*.7).toFixed(2));S.freckles=+(Math.random()*.7).toFixed(2);S.stubble=S.bodyT==='m'?+(Math.random()*.7).toFixed(2):0;S.mark=Math.random()<.25?pick(OPTS.mark)[0]:'none';S.print='Studio';S.bgStyle='5';
  suggestStats();render();rebuild();sfx('roll')}
 $('#roll').onclick=randomHero;
 $('#undo').onclick=()=>{const v=undo.pop();if(!v)return;S=JSON.parse(v);render();rebuild()};
