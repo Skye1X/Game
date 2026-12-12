@@ -1,10 +1,18 @@
-# Interlinked Expectations: character creator
+# Interlinked Expectations: demigod character creator
 
-A single-player, AI-narrated roleplaying story set in the present day, where a select few people around the world have awakened as fantasy races and classes. This folder holds the character creator.
+A 2D, illustrated character creator for Interlinked Expectations, a single-player story RPG where an AI storyteller runs the world and its NPCs. Heroes are modern-day demigods, children of the Greek gods, living in cities around the world.
 
-- `index.html` is the whole creator in one self-contained file (open it in a browser). It is built from `src/` by `python3 build.py`.
-- `src/draw.js` draws the layered comic portrait as SVG: face shape, eyes, brows, nose, mouth, ears, 21 hairstyles, facial hair, skin marks, tops, jackets, armor, capes, necklaces, back gear, floating items, horns, wings, auras, backgrounds and comic print effects (ink weight, halftone, off-register colour, grain, rim light).
-- `src/ui.js` holds the controls, the 10 race and 11 class presets (no Barbarian), expressions, randomizer, undo/redo, saved heroes, hero codes and the story card that writes a prompt for the AI storyteller.
-- `src/shell.html` is the page layout and styles.
+Everything is drawn procedurally as layered SVG, so it runs in any browser with no images or WebGL.
 
-All art is original procedural line art. No third-party characters, models or images are used.
+## What you can customize
+- **Godly parent:** the 12 Olympian houses (Zeus, Hera, Poseidon, Demeter, Ares, Athena, Apollo, Artemis, Hephaestus, Aphrodite, Hermes, Dionysus). Each sets colours, eye tint, aura and power.
+- **Class:** Hoplite, Myrmidon, Toxotes, Peltast, Oracle, Theurge, Lyrist, Asklepian, Daedalean, Beastwarden.
+- **Body:** presets plus sliders for height, head size, shoulders, chest, bust, waist, hips, arms, legs, muscle, hands, feet, pose and skin.
+- **Face, eyes, hair, marks, outfit, armor, weapons, accessories, powers and scene**, with full, upper and face cameras.
+- Undo/redo, saved heroes (localStorage), shareable hero codes, and a Story tab that writes a prompt for the AI storyteller.
+
+## Build
+`python3 build.py` inlines `src/face.js`, `src/body.js` and `src/ui.js` into `src/shell.html` and writes `index.html`.
+
+## IP note
+Greek mythology is public domain. All characters, the camp name ("Camp Aegis", editable) and the house setup are original. No characters, places or specific lore from any book series are used.
