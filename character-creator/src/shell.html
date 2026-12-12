@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interlinked Expectations character creator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b1226;--bg:#14101c;--panel:#1e1829;--panel2:#271f35;--line:#3a3050;--txt:#f3ecff;--mut:#a99cc0;--acc:#ffe46b;--hot:#ff5ec8;--cy:#7cf3ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.4 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+body{min-height:100vh;background:radial-gradient(1200px 600px at 20% -10%,#3a1f5a55,transparent),radial-gradient(900px 500px at 110% 110%,#1f4a5a44,transparent),var(--bg)}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.logo{font-family:Bangers,Impact,'Arial Black',sans-serif;font-size:30px;letter-spacing:1.5px;line-height:1;color:var(--acc);text-shadow:3px 3px 0 var(--ink),-1px -1px 0 var(--ink),4px 4px 0 var(--hot);transform:rotate(-1.5deg)}
+.logo small{display:block;font-family:Inter,sans-serif;font-weight:800;font-size:11px;letter-spacing:3px;color:var(--cy);text-shadow:none;margin-top:4px}
+#heroTitle{color:var(--mut);font-weight:600;margin-left:auto;font-size:13px}
+.hbtn{display:flex;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+.hb{background:var(--panel2);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:7px 12px;border-radius:8px;font-weight:800;letter-spacing:.3px}
+.hb:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.hb.primary{background:var(--acc);color:var(--ink)}
+.hb:disabled{opacity:.4;cursor:default;transform:none}
+main{display:grid;grid-template-columns:minmax(320px,560px) minmax(340px,1fr);gap:18px;padding:16px 18px;max-width:1280px;margin:0 auto}
+#stage{position:sticky;top:12px;align-self:start}
+#card{position:relative;border-radius:6px;box-shadow:8px 8px 0 var(--ink),0 20px 60px #0008;background:#000;transform:rotate(-.6deg)}
+#art{display:block;width:100%;height:auto;aspect-ratio:600/750}
+#err{position:absolute;inset:auto 10px 10px 10px;background:#c23b32;color:#fff;padding:8px;border-radius:6px;font-weight:700}
+#sfx{position:absolute;top:38%;left:56%;font-family:Bangers,Impact,sans-serif;font-size:56px;color:var(--acc);-webkit-text-stroke:2.5px var(--ink);text-shadow:4px 4px 0 var(--hot);pointer-events:none;opacity:0;transform:rotate(var(--r,0)) scale(.4)}
+#sfx.go{animation:pop .7s steps(6) forwards}
+@keyframes pop{0%{opacity:1;transform:rotate(var(--r)) scale(.4)}30%{opacity:1;transform:rotate(var(--r)) scale(1.15)}70%{opacity:1;transform:rotate(var(--r)) scale(1)}100%{opacity:0;transform:rotate(var(--r)) scale(1.05)}}
+.saves{margin-top:18px;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+.saves h3{margin:0 0 8px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
+#slots{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.slot{position:relative;flex:0 0 auto}
+.thumb{width:92px;padding:0;background:var(--panel2);border:2px solid var(--ink);border-radius:8px;overflow:hidden;display:block}
+.thumb svg{display:block;width:100%;height:92px}
+.thumb span{display:block;font-size:11px;font-weight:700;padding:3px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);background:#c23b32;color:#fff;font-weight:800;line-height:1;padding:0}
+#panel{background:var(--panel);border:2px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0;max-height:calc(100vh - 100px);position:sticky;top:12px}
+#tabs{scrollbar-width:none;display:flex;gap:4px;padding:8px;border-bottom:2px solid var(--line);overflow-x:auto;flex:0 0 auto}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{background:none;border:2px solid transparent;border-radius:8px;padding:7px 11px;font-weight:800;white-space:nowrap;color:var(--mut)}
+#tabs button[aria-selected=true]{background:var(--acc);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+#controls{overflow-y:auto;padding:6px 14px 20px;flex:1 1 auto}
+.grp{padding:12px 0;border-bottom:1px dashed var(--line)}
+.grp h3{margin:2px 0 10px;font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:21px;letter-spacing:1.2px;color:var(--cy)}
+.note{margin:-4px 0 10px;color:var(--mut);font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{background:var(--panel2);border:1.5px solid var(--line);border-radius:999px;padding:5px 11px;font-weight:600;font-size:13px}
+.chips button:hover{border-color:var(--mut)}
+.chips button[aria-checked=true]{background:var(--hot);border-color:var(--ink);color:#fff;box-shadow:2px 2px 0 var(--ink)}
+.sl{display:block;margin:6px 0 10px}
+.sl span{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);font-weight:600}
+.sl b{color:var(--txt);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--hot);margin:4px 0 0}
+.tg{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font-weight:600;font-size:13px}
+.tg input{width:18px;height:18px;accent-color:var(--hot)}
+.sw{margin:4px 0 12px}
+.sw .lbl{display:block;font-size:12.5px;color:var(--mut);font-weight:600;margin-bottom:6px}
+.sws{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:var(--c);padding:0;box-shadow:inset 0 -4px 0 #0003}
+.dot.on{outline:3px solid var(--acc);outline-offset:2px}
+.dot.pick{position:relative;overflow:hidden;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);cursor:pointer;display:inline-block}
+.dot.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}
+.act{background:var(--panel2);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);border-radius:8px;padding:7px 12px;font-weight:700}
+.act.primary{background:var(--acc);color:var(--ink)}
+.pal .act{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.pal i{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--ink);display:inline-block}
+.tx{display:block;margin:6px 0 12px}
+.tx span{display:block;font-size:12.5px;color:var(--mut);font-weight:600;margin-bottom:4px}
+.tx input,.tx select,.tx textarea,.out{width:100%;background:#120e19;color:var(--txt);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+.out{font-size:12.5px;line-height:1.45;resize:vertical}
+.ok{color:#7dff8a;font-weight:700}
+/* idle animation, stepped like hand-drawn frames */
+#art.anim .lid{animation:blink 5s steps(1) infinite}
+#art:not(.anim) .lid,.lid{opacity:0}
+@keyframes blink{0%,95.9%{opacity:0}96%,98.5%{opacity:1}98.6%,100%{opacity:0}}
+#art.anim .breathe{animation:breathe 3.2s steps(3) infinite alternate}
+#art.anim .headbob{animation:bob 3.2s steps(3) infinite alternate}
+@keyframes breathe{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@keyframes bob{from{translate:0 0}to{translate:0 -2.5px}}
+#art.anim .tw{animation:tw 1.4s steps(2) infinite}
+@keyframes tw{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}
+#art.anim .bob{animation:fl 2.4s steps(4) infinite alternate}
+@keyframes fl{from{translate:0 0}to{translate:0 -8px}}
+#art.anim .tw2{animation:tw 2.6s steps(2) infinite}
+@media (max-width:900px){main{grid-template-columns:1fr}#stage{position:relative;top:0;max-width:520px;margin:0 auto;width:100%}#panel{position:relative;max-height:none}#heroTitle{display:none}}
+@media (prefers-reduced-motion:reduce){#art.anim *{animation:none!important}.lid{opacity:0!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">INTERLINKED EXPECTATIONS<small>CREATE YOUR AWAKENED</small></div>
+  <span id="heroTitle"></span>
+  <div class="hbtn">
+    <button class="hb" id="undo" data-act="undo" title="Undo (Ctrl+Z)">Undo</button>
+    <button class="hb" id="redo" data-act="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+    <button class="hb" data-act="random">Random hero</button>
+    <button class="hb primary" data-act="save">Save hero</button>
+  </div>
+</header>
+<main>
+  <section id="stage">
+    <div id="card"><svg id="art" viewBox="0 0 600 750" role="img" aria-label="Character portrait"></svg><div id="sfx"></div><div id="err" hidden></div></div>
+    <div class="saves"><h3>Saved heroes <span class="ok" id="slotMsg" hidden></span></h3><div id="slots"></div></div>
+  </section>
+  <section id="panel"><nav id="tabs" role="tablist"></nav><div id="controls"></div></section>
+</main>
+<script>
+/*DRAW*/
+/*UI*/
+</script>
+</body>
+</html>
