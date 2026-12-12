@@ -52,25 +52,37 @@ function symbolSvg(k, col, ink = INK) {
 
 /* ---------- limbs ---------- */
 // ribbon along a Catmull-Rom centreline; ws = half-widths spread evenly along it; t0..t1 = part to draw
+// width profile: array (even samples) or {M:[[t,w]..], L:[[t,w]..]}: keyed half widths for the medial (inner) and lateral (outer) sides
+function profAt(keys, t) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const [t0, w0] = keys[i - 1], [t1, w1] = keys[i], u = (t - t0) / (t1 - t0 || 1), k = u * u * (3 - 2 * u); return w0 + (w1 - w0) * k; }
+  return keys[keys.length - 1][1];
+}
 function limb(pts, ws, o = {}) {
-  const c = cr(pts, 8), n = c.length, Lp = [], Rp = [], W = [], N = [];
-  const t0 = o.t0 || 0, t1 = o.t1 ?? 1, e = o.e || 0;
+  const c = cr(pts, 12), n = c.length, Lp = [], Rp = [], W = [], N = [];
+  const t0 = o.t0 || 0, t1 = o.t1 ?? 1, e = o.e || 0, keyed = !Array.isArray(ws);
   const wAt = t => { const k = t * (ws.length - 1), i = Math.min(ws.length - 2, Math.floor(k)), u = k - i; return ws[i] + (ws[i + 1] - ws[i]) * u; };
   const idx = [];
   for (let i = 0; i < n; i++) { const t = i / (n - 1); if (t >= t0 - 1e-6 && t <= t1 + 1e-6) idx.push(i); }
   for (const i of idx) {
     const t = i / (n - 1), a = c[Math.max(0, i - 1)], b = c[Math.min(n - 1, i + 1)];
     let dx = b[0] - a[0], dy = b[1] - a[1]; const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
-    const w = wAt(t) + e; W.push(w); N.push([-dy, dx]);
-    Lp.push([c[i][0] - dy * w, c[i][1] + dx * w]); Rp.push([c[i][0] + dy * w, c[i][1] - dx * w]);
+    const wm = (keyed ? profAt(ws.M, t) : wAt(t)) + e, wl = (keyed ? profAt(ws.L, t) : wAt(t)) + e;
+    W.push((wm + wl) / 2); N.push([-dy, dx]);
+    Lp.push([c[i][0] - dy * wm, c[i][1] + dx * wm]); Rp.push([c[i][0] + dy * wl, c[i][1] - dx * wl]);
   }
   const C = idx.map(i => c[i]);
-  // shadow band on the viewer's right side (light comes from the upper left)
-  const sideR = N.length && N[Math.floor(N.length / 2)][0] < 0 ? -1 : 1; // which normal sign points right (+x)
-  const band = [], bandIn = [];
-  for (let i = 0; i < C.length; i++) { const k = sideR * -1; band.push([C[i][0] - N[i][0] * W[i] * k, C[i][1] - N[i][1] * W[i] * k]); bandIn.push([C[i][0] - N[i][0] * W[i] * k * (o.band ?? .25), C[i][1] - N[i][1] * W[i] * k * (o.band ?? .25)]); }
-  const pts2 = Lp.concat(Rp.reverse());
-  return { d: o.sharp ? poly(pts2) : smoothClosed(pts2), sh: smoothClosed(band.concat(bandIn.reverse())), c: C, W, N, sideR };
+  const band = [], bandIn = [], bk = o.band ?? .3;
+  for (let i = 0; i < C.length; i++) { band.push(Rp[i]); bandIn.push(P(C[i], Rp[i], 1 - bk * 2)); }
+  const lit = [], litIn = [];
+  for (let i = 0; i < C.length; i++) { lit.push(Lp[i]); litIn.push(P(C[i], Lp[i], .55)); }
+  let pts2 = Lp.concat(Rp.slice().reverse());
+  if (o.cap && idx[0] === 0 && C.length > 1) { // rounded dome over the start (shoulder cap)
+    const T = [C[1][0] - C[0][0], C[1][1] - C[0][1]], tl = Math.hypot(...T) || 1, tx = T[0] / tl, ty = T[1] / tl, r = W[0] * o.cap;
+    const tip = [C[0][0] - tx * r, C[0][1] - ty * r];
+    pts2 = pts2.concat([P(Rp[0], tip, .55).map((v, i) => v - (i ? ty : tx) * r * .25 + (i ? 0 : 0)), tip, P(Lp[0], tip, .55).map((v, i) => v - (i ? ty : tx) * r * .25)]);
+  }
+  return { d: o.sharp ? poly(pts2) : smoothClosed(pts2), sh: smoothClosed(band.concat(bandIn.reverse())), lit: smoothClosed(lit.concat(litIn.reverse())), outer: smoothOpen(Rp), inner: smoothOpen(Lp), c: C, W, N, Lp, Rp };
 }
 const lerp = (a, b, t) => a + (b - a) * t;
 const P = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
@@ -84,19 +96,35 @@ function bodyGeo(S) {
   const yK = yX + legL * .48, yAk = yX + legL * .94, ySole = yX + legL;
   const m = .82 + .36 * S.muscle, st = S.stance;
   // arms
-  const a1 = (S.armAngle) * Math.PI / 180, a2 = a1 + .07;
-  const J = [sw - 26, yS + 36], ua = HU * 1.18 * S.armLen, fa = HU * 1.02 * S.armLen;
-  const E = [J[0] + Math.sin(a1) * ua, J[1] + Math.cos(a1) * ua], Wr = [E[0] + Math.sin(a2) * fa, E[1] + Math.cos(a2) * fa];
+  // relaxed pose: each side gets its own arm and leg so the figure can stand in contrapposto
+  const pz = S.pose ?? .6, J = [sw - 26, yS + 36], ua = HU * 1.18 * S.armLen, fa = HU * 1.02 * S.armLen;
+  const armFor = (deg, bend) => { const a1 = deg * Math.PI / 180, a2 = a1 - bend, E = [J[0] + Math.sin(a1) * ua, J[1] + Math.cos(a1) * ua], Wr = [E[0] + Math.sin(a2) * fa, E[1] + Math.cos(a2) * fa]; return { J, E, Wr, armPts: [J, P(J, E, .5), E, P(E, Wr, .45), Wr] }; };
+  const armR = armFor(S.armAngle, .09), armL = armFor(S.armAngle + pz * 4, .09 + pz * .32);
+  const { E, Wr, armPts } = armR;
   const aw = S.armThick * m;
-  const armPts = [J, P(J, E, .5), E, P(E, Wr, .45), Wr];
-  const armPts2 = 0; const armW = [44 * aw, 35 * aw * (1 + S.muscle * .14), 23 * S.armThick + 1, 29 * aw, 15 * S.armThick + 2];
+  const mu = S.muscle, at = S.armThick;
+  // anatomical arm: deltoid cap, biceps/triceps, narrow elbow, forearm swell, slim wrist
+  const armW = {
+    L: [[0, 34 * aw], [.09, 40 * aw * (1 + .12 * mu)], [.24, 31 * aw], [.36, 29 * aw * (1 + .1 * mu)], [.5, 19 * at + 2], [.6, 24 * aw * (1 + .08 * mu)], [.86, 15 * at + 2], [1, 12 * at + 2]],
+    M: [[0, 30 * aw], [.14, 24 * aw], [.3, 27 * aw * (1 + .16 * mu)], [.48, 18 * at + 2], [.6, 21 * aw], [.86, 13 * at + 2], [1, 11 * at + 2]],
+  };
   // legs
-  const Hj = [hw * .5, yX - 80], K = [hw * .44 + st * 22, yK], Ak = [hw * .42 + st * 34, yAk];
-  const legPts = [Hj, P(Hj, K, .45), K, P(K, Ak, .4), Ak];
+  const Hj = [hw * .5, yX - 80];
+  const legFor = (kx, ax, ky = 0) => { const K = [kx, yK + ky], Ak = [ax, yAk]; return { Hj, K, Ak, legPts: [Hj, P(Hj, K, .45), K, P(K, Ak, .4), Ak] }; };
+  const legRt = legFor(Math.max(hw * .3, hw * .42 + st * 20 - pz * 10), Math.max(hw * .16, hw * .34 + st * 30 - pz * 44)), legLt = legFor(hw * .44 + st * 22 + pz * 6, hw * .46 + st * 36 + pz * 120, -pz * 14);
+  const { K, Ak, legPts } = legRt;
   const lt = S.thigh * (.9 + .2 * S.muscle);
-  const legW = [hw * .56, 60 * lt, 35 * S.calf + 2, 43 * S.calf * (.9 + .2 * S.muscle), 18 * S.calf + 2];
-  return { hs, nw, chinY, yN, yS, yA, yC, yW, yH, yX, yK, yAk, ySole, sw, cw, ww, hw, m, J, E, Wr, armPts, armW, legPts, legW, Hj, K, Ak, legL };
+  const ca = S.calf, cm = ca * (.9 + .2 * mu);
+  // anatomical leg: full hip and outer thigh, tapered knee, calf swell (inner lower than outer), fine ankle
+  const legW = {
+    L: [[0, hw * .6], [.1, hw * .63], [.3, 56 * lt], [.47, 33 * ca + 2], [.57, 38 * cm], [.78, 24 * ca + 2], [.95, 16 * ca + 2], [1, 16 * ca + 2]],
+    M: [[0, hw * .5], [.12, 55 * lt], [.36, 42 * lt], [.48, 34 * ca + 2], [.6, 41 * cm], [.82, 23 * ca + 2], [.95, 16 * ca + 2], [1, 16 * ca + 2]],
+  };
+  // looser envelope for trousers, sleeves and armor pieces
+  const legWP = { L: [[0, hw * .62 + 4], [.12, hw * .65 + 2], [.35, 58 * lt], [.55, 42 * cm + 2], [.8, 34 * ca + 2], [1, 32 * ca + 2]], M: [[0, hw * .52], [.14, 57 * lt], [.4, 44 * lt], [.6, 44 * cm], [.82, 32 * ca + 2], [1, 31 * ca + 2]] };
+  return { hs, nw, chinY, yN, yS, yA, yC, yW, yH, yX, yK, yAk, ySole, sw, cw, ww, hw, m, J, E, Wr, armPts, armW, legPts, legW, legWP, Hj, K, Ak, legL, sides: { 1: Object.assign({}, armR, legRt), '-1': Object.assign({}, armL, legLt) } };
 }
+const sideB = (B, s) => Object.assign({}, B, B.sides[s < 0 ? '-1' : 1]);
 function torsoPath(B, e = 0, o = {}) {
   const { nw, yN, yS, yA, yC, yW, yH, yX, sw, cw, ww, hw } = B, bust = o.bust || 0;
   return sym([0, yN - 6 - e * .4], [
@@ -112,6 +140,7 @@ function torsoPath(B, e = 0, o = {}) {
   ]);
 }
 function handSvg(B, S, side, col, inkW, fist) {
+  B = sideB(B, side);
   const W = B.Wr, E = B.E, ang = Math.atan2(W[0] - E[0], W[1] - E[1]) * 180 / Math.PI, k = S.handSize * 1.9;
   const d = fist
     ? `M-15,-6C-18,8 -18,22 -14,32C-8,40 8,40 14,32C18,22 18,8 15,-6Z`
@@ -126,9 +155,10 @@ function handSvg(B, S, side, col, inkW, fist) {
   return g + '</g>';
 }
 function footSvg(B, S, side, shoe, col, inkW) {
+  B = sideB(B, side);
   const A = B.Ak, k = S.footSize * 1.25, y = A[1];
   const bare = `M-14,0C-16,20 -20,40 -24,58C-24,68 -14,72 0,72C14,72 26,68 26,60C24,44 18,20 16,0Z`;
-  let g = `<g transform="translate(${f(side * A[0])},${f(y)}) scale(${f(side * k)},${f(k)})">`;
+  let g = `<g transform="translate(${f(side * A[0])},${f(y)}) rotate(${f(side < 0 ? (S.pose ?? .6) * 14 : 0)}) scale(${f(side * k)},${f(k)})">`;
   if (shoe === 'none') {
     g += `<path d="${bare}" fill="${S.skin}" stroke="${INK}" stroke-width="${f(inkW)}" stroke-linejoin="round"/><path d="M-18,66C-8,70 10,70 22,64" fill="none" stroke="${INK}" stroke-width="1" opacity=".5"/>`;
   } else if (shoe === 'sandals' || shoe === 'gladiator') {
@@ -152,7 +182,17 @@ function footSvg(B, S, side, shoe, col, inkW) {
 
 /* ---------- clothing ---------- */
 function shadeBand(d, clipId, B, k = 1, col = '#3a2140') {
-  return `<clipPath id="${clipId}"><path d="${d}"/></clipPath><g clip-path="url(#${clipId})"><path d="M${f(B.cw * .45)},${f(B.yN)}C${f(B.cw * .7)},${f(B.yC)} ${f(B.ww * .55)},${f(B.yW)} ${f(B.hw * .5)},${f(B.yX + 40)}L${f(B.sw + 80)},${f(B.yX + 40)}L${f(B.sw + 80)},${f(B.yN - 40)}Z" fill="${col}" opacity="${f(.26 * k)}"/><ellipse cx="0" cy="${f(B.yN + 22)}" rx="${f(B.nw + 60)}" ry="26" fill="${col}" opacity="${f(.22 * k)}"/><ellipse cx="${f(-B.cw * .5)}" cy="${f(B.yA)}" rx="${f(B.cw * .32)}" ry="40" fill="#fff" opacity="${f(.12 * k)}" filter="url(#soft)"/></g>`;
+  return `<clipPath id="${clipId}"><path d="${d}"/></clipPath><g clip-path="url(#${clipId})"><path d="M${f(B.cw * .45)},${f(B.yN)}C${f(B.cw * .7)},${f(B.yC)} ${f(B.ww * .55)},${f(B.yW)} ${f(B.hw * .5)},${f(B.yX + 40)}L${f(B.sw + 80)},${f(B.yX + 40)}L${f(B.sw + 80)},${f(B.yN - 40)}Z" fill="${col}" opacity="${f(.3 * k)}" filter="url(#soft2)"/><ellipse cx="0" cy="${f(B.yN + 22)}" rx="${f(B.nw + 60)}" ry="26" fill="${col}" opacity="${f(.2 * k)}" filter="url(#soft2)"/><path d="M${f(-B.sw * .95)},${f(B.yS + 10)}C${f(-B.cw * .9)},${f(B.yA)} ${f(-B.cw * .8)},${f(B.yC)} ${f(-B.ww * .9)},${f(B.yW)}" fill="none" stroke="#fff" stroke-width="16" opacity="${f(.09 * k)}" filter="url(#soft2)"/>${folds(B, col, k)}</g>`;
+}
+// soft fabric folds: pull lines from the armpits toward the waist, and a few bunches at the waist
+function folds(B, col, k) {
+  const { cw, ww, yA, yC, yW } = B; let g = '';
+  for (const s of [-1, 1]) {
+    g += `<path d="M${f(s * (cw - 6))},${f(yA + 10)}C${f(s * cw * .7)},${f(yC + 10)} ${f(s * ww * .55)},${f(yC + 60)} ${f(s * ww * .3)},${f(yW - 30)}" fill="none" stroke="${col}" stroke-width="5" opacity="${f(.16 * k)}" stroke-linecap="round" filter="url(#soft2)"/>`;
+    g += `<path d="M${f(s * (cw - 4))},${f(yA + 16)}C${f(s * cw * .72)},${f(yC + 14)} ${f(s * ww * .6)},${f(yC + 50)} ${f(s * ww * .42)},${f(yW - 40)}" fill="none" stroke="${col}" stroke-width="1.4" opacity="${f(.35 * k)}" stroke-linecap="round"/>`;
+    g += `<path d="M${f(s * ww * .95)},${f(yW - 18)}q${f(-s * 18)},-6 ${f(-s * 34)},2M${f(s * ww * .9)},${f(yW - 4)}q${f(-s * 14)},-4 ${f(-s * 26)},2" fill="none" stroke="${col}" stroke-width="1.3" opacity="${f(.32 * k)}" stroke-linecap="round"/>`;
+  }
+  return g;
 }
 const NECKS = { crew: 'crew', v: 'v', scoop: 'scoop', tank: 'tank', high: 'high', boat: 'boat', none: 'none' };
 function neckClip(B, nk) { // region removed from a top: returns path in body space
@@ -199,10 +239,9 @@ function topSvg(S, B, uid) {
   // sleeves
   const arms = ['', ''];
   if (sl > 0) {
-    const lm = limb(B.armPts, B.armW, { e: e + 3, t1: sl });
-    for (const s of [0, 1]) arms[s] = `<path d="${lm.d}" fill="${c}" stroke="${INK}" stroke-width="${f(ink * 1.05)}" stroke-linejoin="round"/><path d="${lm.sh}" fill="#3a2140" opacity=".22"/>` + (sl < 1 ? `<path d="${sleeveCuff(lm)}" fill="none" stroke="${INK}" stroke-width="${f(ink)}"/>` : `<path d="${sleeveCuff(lm)}" fill="none" stroke="${shadeC(c, .4)}" stroke-width="6"/>`);
+    for (const s of [0, 1]) { const lm = limb(sideB(B, s ? -1 : 1).armPts, B.armW, { e: e + 3, t1: sl, cap: .6 }); arms[s] = `<path d="${lm.d}" fill="${c}" stroke="${INK}" stroke-width="${f(ink * 1.05)}" stroke-linejoin="round"/><path d="${lm.sh}" fill="#3a2140" opacity=".22"/>` + (sl < 1 ? `<path d="${sleeveCuff(lm)}" fill="none" stroke="${INK}" stroke-width="${f(ink)}"/>` : `<path d="${sleeveCuff(lm)}" fill="none" stroke="${shadeC(c, .4)}" stroke-width="6"/>`); }
   }
-  if (t === 'chiton') { const lm = limb(B.armPts, B.armW, { e: e + 4, t1: .2 }); arms[1] = `<path d="${lm.d}" fill="${c}" stroke="${INK}" stroke-width="${f(ink)}"/>`; }
+  if (t === 'chiton') { const lm = limb(sideB(B, -1).armPts, B.armW, { e: e + 4, t1: .2, cap: .6 }); arms[1] = `<path d="${lm.d}" fill="${c}" stroke="${INK}" stroke-width="${f(ink)}"/>`; }
   let back = '';
   if (t === 'hoodie' && S.headwear !== 'hood') back = `<path d="M${f(-B.nw - 44)},${f(B.yN + 30)}C${f(-B.nw - 60)},${f(B.yN - 30)} ${f(-B.nw - 24)},${f(B.yN - 60)} 0,${f(B.yN - 62)}C${f(B.nw + 24)},${f(B.yN - 60)} ${f(B.nw + 60)},${f(B.yN - 30)} ${f(B.nw + 44)},${f(B.yN + 30)}Z" fill="${shadeC(c, .25)}" stroke="${INK}" stroke-width="${f(ink)}"/>`;
   return { back, g, arms };
@@ -238,8 +277,7 @@ function jacketSvg(S, B, uid) {
   else g += `<path d="M0,${f(B.yN + 14)}V${f(hem)}" stroke="${INK}" stroke-width="2.4"/><path d="M0,${f(B.yN + 14)}V${f(hem)}" stroke="${S.metal}" stroke-width="1.2" stroke-dasharray="2 2"/>`;
   if (['bomber', 'varsity', 'puffer', 'windbreaker'].includes(t)) g += `<path d="M${f(-B.nw - 14)},${f(B.yN - 18)}C${f(-B.nw * .5)},${f(B.yN - 8)} ${f(B.nw * .5)},${f(B.yN - 8)} ${f(B.nw + 14)},${f(B.yN - 18)}L${f(B.nw + 20)},${f(B.yN + 12)}C${f(B.nw * .5)},${f(B.yN + 26)} ${f(-B.nw * .5)},${f(B.yN + 26)} ${f(-B.nw - 20)},${f(B.yN + 12)}Z" fill="${t === 'varsity' ? c2 : shadeC(c, .2)}" stroke="${INK}" stroke-width="${f(ink)}"/>`;
   const arms = ['', ''];
-  const lm = limb(B.armPts, B.armW, { e: e + 5, t1: .97 });
-  for (const s of [0, 1]) arms[s] = `<path d="${lm.d}" fill="${t === 'varsity' ? c2 : t === 'denim' ? 'url(#denim)' : c}" stroke="${INK}" stroke-width="${f(ink * 1.1)}" stroke-linejoin="round"/><path d="${lm.sh}" fill="#3a2140" opacity=".24"/><path d="${sleeveCuff(lm)}" fill="none" stroke="${t === 'varsity' ? c : shadeC(c, .4)}" stroke-width="7"/>` + (t === 'puffer' ? [.3, .55, .8].map(tt => { const i = Math.round(tt * (lm.c.length - 1)), cc = lm.c[i], n = lm.N[i], w = lm.W[i]; return `<path d="M${f(cc[0] - n[0] * w)},${f(cc[1] - n[1] * w)}L${f(cc[0] + n[0] * w)},${f(cc[1] + n[1] * w)}" stroke="${INK}" stroke-width="1.5" opacity=".5"/>`; }).join('') : '');
+  for (const s of [0, 1]) { const lm = limb(sideB(B, s ? -1 : 1).armPts, B.armW, { e: e + 5, t1: .97, cap: .6 }); arms[s] = `<path d="${lm.d}" fill="${t === 'varsity' ? c2 : t === 'denim' ? 'url(#denim)' : c}" stroke="${INK}" stroke-width="${f(ink * 1.1)}" stroke-linejoin="round"/><path d="${lm.sh}" fill="#3a2140" opacity=".24"/><path d="${sleeveCuff(lm)}" fill="none" stroke="${t === 'varsity' ? c : shadeC(c, .4)}" stroke-width="7"/>` + (t === 'puffer' ? [.3, .55, .8].map(tt => { const i = Math.round(tt * (lm.c.length - 1)), cc = lm.c[i], n = lm.N[i], w = lm.W[i]; return `<path d="M${f(cc[0] - n[0] * w)},${f(cc[1] - n[1] * w)}L${f(cc[0] + n[0] * w)},${f(cc[1] + n[1] * w)}" stroke="${INK}" stroke-width="1.5" opacity=".5"/>`; }).join('') : ''); }
   let back = '';
   if (t === 'coat') back = `<path d="M${f(-B.hw - e - 30)},${f(hem + 10)}L${f(-B.sw - e)},${f(B.yS + 60)}L${f(B.sw + e)},${f(B.yS + 60)}L${f(B.hw + e + 30)},${f(hem + 10)}Z" fill="${shadeC(c, .3)}" stroke="${INK}" stroke-width="${f(ink)}"/>`;
   return { back, g, arms };
@@ -251,8 +289,8 @@ function bottomsSvg(S, B, uid) {
   const fill = t === 'jeans' ? 'url(#jeans)' : c;
   let legs = '', g = '';
   if (len > 0) {
-    const lm = limb(B.legPts, B.legW.map((w, i) => i === 0 ? w + 4 : w + (t === 'joggers' && i === 4 ? -2 : 0)), { e, t1: len, band: .3 });
     for (const s of [1, -1]) {
+      const lm = limb(sideB(B, s).legPts, t === 'joggers' || t === 'leggings' ? B.legW : B.legWP, { e: e + (t === 'joggers' ? 5 : t === 'leggings' ? 1.5 : 0), t1: len, band: .3 });
       legs += `<g transform="scale(${s},1)"><path d="${lm.d}" fill="${fill}" stroke="${INK}" stroke-width="${f(ink * 1.1)}" stroke-linejoin="round"/><path d="${lm.sh}" fill="#3a2140" opacity="${s > 0 ? .25 : .14}"/>`;
       const i = Math.round(lm.c.length * .45), kc = lm.c[Math.min(i, lm.c.length - 1)];
       legs += `<path d="M${f(kc[0] - 14)},${f(kc[1] - 6)}q14,8 28,0M${f(kc[0] - 10)},${f(kc[1] + 12)}q10,5 20,0" fill="none" stroke="${shadeC(c, .4)}" stroke-width="2" opacity=".6"/>`;
@@ -313,8 +351,8 @@ function armorSvg(S, B, uid) {
     for (let i = 2; i >= 0; i--) { const y = B.yS + i * 24, x0 = B.sw * .55, x1 = B.sw + 34 - i * 2; p += `<path d="M${f(x0)},${f(y + 30)}C${f(x0 + 10)},${f(y - 16)} ${f(x1 - 10)},${f(y - 14)} ${f(x1)},${f(y + 40)}L${f(x1 - 4)},${f(y + 58)}C${f(x1 - 30)},${f(y + 30)} ${f(x0 + 20)},${f(y + 30)} ${f(x0 + 4)},${f(y + 44)}Z" fill="${m}" stroke="${INK}" stroke-width="${f(ink * 1.1)}"/><path d="M${f(x0 + 16)},${f(y + 20)}C${f(x0 + 30)},${f(y - 4)} ${f(x1 - 20)},${f(y)} ${f(x1 - 8)},${f(y + 26)}" fill="none" stroke="${hl}" stroke-width="4" opacity=".8"/>`; }
     out.arms[idx] += p + '</g>';
   }
-  if (S.bracers) { const lm = limb(B.armPts, B.armW, { e: 5, t0: .6, t1: .95 }); for (const s of [0, 1]) out.arms[s] += `<path d="${lm.d}" fill="${S.cuirass === 'leather' || S.cuirass === 'none' ? '#7a4a2c' : m}" stroke="${INK}" stroke-width="${f(ink)}"/><path d="${lm.sh}" fill="#3a2140" opacity=".25"/>`; }
-  if (S.greaves) { const lm = limb(B.legPts, B.legW, { e: 8, t0: .5, t1: .9 }); for (const s of [1, -1]) out.legs += `<g transform="scale(${s},1)"><path d="${lm.d}" fill="${m}" stroke="${INK}" stroke-width="${f(ink * 1.1)}"/><path d="${lm.sh}" fill="#3a2140" opacity=".3"/><path d="${smoothOpen(lm.c.slice(1, -1).map((c, i) => [c[0] - 6, c[1]]))}" stroke="${hl}" stroke-width="4" fill="none" opacity=".8"/></g>`; }
+  if (S.bracers) for (const s of [0, 1]) { const lm = limb(sideB(B, s ? -1 : 1).armPts, B.armW, { e: 5, t0: .6, t1: .95 }); out.arms[s] += `<path d="${lm.d}" fill="${S.cuirass === 'leather' || S.cuirass === 'none' ? '#7a4a2c' : m}" stroke="${INK}" stroke-width="${f(ink)}"/><path d="${lm.sh}" fill="#3a2140" opacity=".25"/>`; }
+  if (S.greaves) for (const s of [1, -1]) { const lm = limb(sideB(B, s).legPts, B.legWP, { e: 6, t0: .5, t1: .9 }); out.legs += `<g transform="scale(${s},1)"><path d="${lm.d}" fill="${m}" stroke="${INK}" stroke-width="${f(ink * 1.1)}"/><path d="${lm.sh}" fill="#3a2140" opacity=".3"/><path d="${smoothOpen(lm.c.slice(1, -1).map((c, i) => [c[0] - 6, c[1]]))}" stroke="${hl}" stroke-width="4" fill="none" opacity=".8"/></g>`; }
   if (S.cloak !== 'none') {
     const col = S.cCloak, len = S.cloak === 'long' ? B.yK + 200 : B.yX + 40;
     out.back += `<path d="M${f(-B.sw - 6)},${f(B.yS + 30)}C${f(-B.sw - 70)},${f(B.yW)} ${f(-B.sw - 110)},${f(len - 200)} ${f(-B.sw - 120)},${f(len)}Q0,${f(len + 30)} ${f(B.sw + 120)},${f(len)}C${f(B.sw + 110)},${f(len - 200)} ${f(B.sw + 70)},${f(B.yW)} ${f(B.sw + 6)},${f(B.yS + 30)}Z" fill="${shadeC(col, .25)}" stroke="${INK}" stroke-width="${f(ink * 1.1)}"/>` + [-.6, -.2, .25, .65].map(u => `<path d="M${f(u * B.sw)},${f(B.yW)}C${f(u * B.sw * 1.2)},${f(len - 300)} ${f(u * (B.sw + 100))},${f(len - 100)} ${f(u * (B.sw + 110))},${f(len)}" stroke="${INK}" stroke-width="1.6" opacity=".4" fill="none"/>`).join('');
@@ -373,6 +411,7 @@ function itemSvg(k, S, col) {
 }
 function heldSvg(S, B, side, k) {
   if (!k || k === 'none' || k === 'shield') return '';
+  B = sideB(B, side);
   const W = B.Wr, E = B.E, ang = Math.atan2(W[0] - E[0], W[1] - E[1]) * 180 / Math.PI, hk = S.handSize * 1.9;
   const hx = side * (W[0] + Math.sin(ang * Math.PI / 180) * 30 * hk), hy = W[1] + Math.cos(ang * Math.PI / 180) * 30 * hk;
   // long weapons stand upright beside the body, short ones point down along the forearm
@@ -381,6 +420,7 @@ function heldSvg(S, B, side, k) {
   return `<g transform="translate(${f(hx)},${f(hy)}) rotate(${f(rot)})${side < 0 && (k === 'bow' || k === 'lyre') ? ' scale(-1,1)' : ''}">${itemSvg(k, S, S.cTrim)}</g>`;
 }
 function shieldSvg(S, B) {
+  B = sideB(B, -1);
   const x = -(B.Wr[0] + 10), y = B.E[1] + 20, r = 128, m = S.metal;
   return `<g transform="translate(${f(x)},${f(y)})"><circle r="${r}" fill="${S.houseColor}" stroke="${INK}" stroke-width="${f(S.inkW * 1.2)}"/><circle r="${r}" fill="none" stroke="${m}" stroke-width="16"/><circle r="${r}" fill="none" stroke="${INK}" stroke-width="${f(S.inkW * 1.2)}"/><circle r="${r - 16}" fill="none" stroke="${INK}" stroke-width="${f(S.inkW * .8)}"/><path d="M${-r * .7},${-r * .5}A${r - 20},${r - 20} 0 0,1 ${r * .3},${-r * .8}" stroke="#fff" stroke-width="7" fill="none" opacity=".3"/><g transform="scale(2.6)">${symbolSvg(S.house, hiC(S.houseColor2 || m, .2), INK)}</g><path d="M${r * .2},${-r * .9}A${r - 10},${r - 10} 0 0,1 ${r * .9},${r * .2}" stroke="#3a2140" stroke-width="40" fill="none" opacity=".18"/></g>`;
 }
@@ -423,7 +463,7 @@ function auraFront(S, B) {
 /* ---------- skin details on the body ---------- */
 function bodyMarks(S, B) {
   let g = '';
-  const lm = limb(B.armPts, B.armW);
+  const lm = limb(sideB(B, -1).armPts, B.armW);
   if (S.armTattoo === 'sigil') { const i = Math.round(lm.c.length * .72), c = lm.c[i]; g += `<g transform="translate(${f(-c[0])},${f(c[1])}) scale(.55)" opacity=".85">${symbolSvg(S.house, 'none', '#2b1b1e')}</g>`; }
   if (S.armTattoo === 'meander') for (const tt of [.25, .3]) { const i = Math.round(lm.c.length * tt), c = lm.c[i], w = lm.W[i]; g += `<path d="M${f(c[0] - w)},${f(c[1])}h${f(w * 2)}" stroke="#2b1b1e" stroke-width="5" opacity=".75" stroke-dasharray="6 3"/>`; }
   if (S.armTattoo === 'lightning') { const i = Math.round(lm.c.length * .55), c = lm.c[i]; g += `<path d="M${f(c[0])},${f(c[1] - 120)}l-8,30l10,6l-14,34l12,4l-10,40M${f(c[0] - 6)},${f(c[1] - 70)}l-16,14M${f(c[0])},${f(c[1] - 30)}l14,10" stroke="${mix(S.skin, '#ff8aa0', .5)}" stroke-width="2.4" fill="none" opacity=".9"/>`; }
@@ -482,14 +522,14 @@ function renderFigure(S) {
   const hs = B.hs;
   const headT = `translate(0,0) rotate(${f(S.tilt)} 0 ${f(B.yN)}) scale(${f(hs)})`;
   const hairT = `scale(${f(S.faceW * .96 + .04)},1)`;
-  const hairFill = S.ombre ? 'url(#hairG)' : hc, hairFillD = S.ombre ? 'url(#hairGD)' : hcD;
+  const hairFill = 'url(#hairG)', hairFillD = 'url(#hairGD)';
   const hstroke = `stroke="${INK}" stroke-width="${f(ink * 1.05)}" stroke-linejoin="round"`;
   const lockSet = (arr, fill, hi = true) => arr.map(l => `<path d="${l.d}" fill="${fill}" ${hstroke}/>` + l.s.map(s => `<path d="${s}" fill="none" stroke="${hcD}" stroke-width="1.4" opacity=".6"/>`).join('') + (hi && l.h ? `<path d="${l.h}" fill="none" stroke="${hcH}" stroke-width="${f(l.hw)}" stroke-linecap="round" opacity=".8"/>` : '')).join('');
   const locBands = arr => H.locBands ? arr.map(l => { let s = ''; for (let i = 2; i < l.c.length - 1; i += 2) { const c = l.c[i], n = l.N[i], w = l.W[i]; s += `<path d="M${f(c[0] - n[0] * w)},${f(c[1] - n[1] * w)}Q${f(c[0] + 2)},${f(c[1] + 3)} ${f(c[0] + n[0] * w)},${f(c[1] + n[1] * w)}" stroke="${INK}" stroke-width="1" opacity=".5" fill="none"/>`; } return s; }).join('') : '';
   const iris = (id, c) => `<radialGradient id="${id}" cx=".5" cy=".62" r=".6"><stop offset="0" stop-color="${hiC(c, .6)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shadeC(c, .55)}"/></radialGradient>`;
-  const t2 = S.ombre ? S.hairColor2 : hc;
+  const t2 = S.ombre ? S.hairColor2 : shadeC(hc, .22);
   let defs = `<defs>${iris('irisR', S.eyeColor)}${iris('irisL', S.hetero ? S.eyeColor2 : S.eyeColor)}
-  <linearGradient id="hairG" gradientUnits="userSpaceOnUse" x1="0" y1="-60" x2="0" y2="300"><stop offset="0" stop-color="${hc}"/><stop offset=".5" stop-color="${mix(hc, t2, .5)}"/><stop offset="1" stop-color="${t2}"/></linearGradient>
+  <linearGradient id="hairG" gradientUnits="userSpaceOnUse" x1="0" y1="-60" x2="0" y2="300"><stop offset="0" stop-color="${hiC(hc, .12)}"/><stop offset=".3" stop-color="${hc}"/><stop offset=".65" stop-color="${mix(hc, t2, .5)}"/><stop offset="1" stop-color="${t2}"/></linearGradient>
   <linearGradient id="hairGD" gradientUnits="userSpaceOnUse" x1="0" y1="-60" x2="0" y2="300"><stop offset="0" stop-color="${hcD}"/><stop offset="1" stop-color="${shadeC(t2, .35)}"/></linearGradient>
   <radialGradient id="auraG"><stop offset="0" stop-color="${S.magic}" stop-opacity=".7"/><stop offset=".6" stop-color="${S.magic}" stop-opacity=".18"/><stop offset="1" stop-color="${S.magic}" stop-opacity="0"/></radialGradient>
   <pattern id="stub" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="1.5" cy="1.5" r=".9" fill="${shadeC(S.beardColor, .2)}"/><circle cx="4" cy="3.6" r=".7" fill="${shadeC(S.beardColor, .2)}"/></pattern>
@@ -499,8 +539,11 @@ function renderFigure(S) {
   <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
   <filter id="glowS" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="soft2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
   <clipPath id="faceClip"><path d="${G.d}"/></clipPath></defs>`;
-  const skinLimb = (lm, s) => `<path d="${lm.d}" fill="${sk}" stroke="${INK}" stroke-width="${f(ink * 1.05)}" stroke-linejoin="round"/><path d="${lm.sh}" fill="${skSh}" opacity="${s > 0 ? .55 : .35}"/>`;
+  // painted limb: base, soft core shadow on the side away from the light, soft highlight, then a tinted contour
+  const skLine = mix(shadeC(sk, .6), INK, .35);
+  const skinLimb = (lm, s, id) => `<clipPath id="${id}"><path d="${lm.d}"/></clipPath><path d="${lm.d}" fill="${sk}"/><g clip-path="url(#${id})"><path d="${s > 0 ? lm.sh : lm.lit}" fill="${skSh}" opacity=".7" filter="url(#soft2)"/><path d="${s > 0 ? lm.lit : lm.sh}" fill="${skHi}" opacity=".28" filter="url(#soft2)" transform="translate(${s > 0 ? 3 : -3},0)"/><path d="${s > 0 ? lm.outer : lm.inner}" fill="none" stroke="${mix(sk, '#ff8a5c', .35)}" stroke-width="5" opacity=".35" filter="url(#soft2)"/></g><path d="${lm.d}" fill="none" stroke="${skLine}" stroke-width="${f(ink * 1.05)}" stroke-linejoin="round"/>`;
   const top = topSvg(S, B, uid), jac = jacketSvg(S, B, uid), bot = bottomsSvg(S, B, uid), arm = armorSvg(S, B, uid);
   let out = defs;
   out += `<g class="aura">${auraBack(S, B)}</g>`;
@@ -515,8 +558,7 @@ function renderFigure(S) {
   out += `<g transform="${headT}">${hb}</g></g>`.replace('</g></g>', '</g></g>');
   // body
   let bd = '';
-  const legLm = limb(B.legPts, B.legW, { band: .3 });
-  for (const s of [1, -1]) bd += `<g transform="scale(${s},1)">${skinLimb(legLm, s)}<path d="M${f(B.K[0] - 10)},${f(B.yK - 4)}q10,10 20,0" stroke="${INK}" stroke-width="1.4" fill="none" opacity=".45"/></g>`;
+  for (const s of [1, -1]) { const Bs = sideB(B, s), legLm = limb(Bs.legPts, B.legW, { band: .3 }); bd += `<g transform="scale(${s},1)">${skinLimb(legLm, s, 'clL' + s)}<path d="M${f(Bs.K[0] - 10)},${f(Bs.K[1] - 4)}q10,10 20,0" stroke="${INK}" stroke-width="1.4" fill="none" opacity=".45"/></g>`; }
   const tp = torsoPath(B, 0, { bust: S.bust });
   bd += `<path d="${tp}" fill="${sk}" stroke="${INK}" stroke-width="${f(ink * 1.1)}" stroke-linejoin="round"/>` + shadeBand(tp, 'skb', B, 1, '#5a2c40');
   bd += bot.legs + arm.legs;
@@ -532,13 +574,13 @@ function renderFigure(S) {
   const chinY = B.chinY, nw = B.nw;
   const neck = `M${f(-nw)},${f(chinY - 70)}C${f(-nw)},${f(chinY + 10)} ${f(-nw - 2)},${f(B.yN - 10)} ${f(-nw - 10)},${f(B.yN + 8)}L${f(nw + 10)},${f(B.yN + 8)}C${f(nw + 2)},${f(B.yN - 10)} ${f(nw)},${f(chinY + 10)} ${f(nw)},${f(chinY - 70)}Z`;
   bd += top.back;
-  bd += `<path d="${neck}" fill="${sk}" stroke="${INK}" stroke-width="${f(ink)}"/><clipPath id="nkc"><path d="${neck}"/></clipPath><g clip-path="url(#nkc)"><ellipse cx="${f(4 + S.tilt * 2)}" cy="${f(chinY - 2)}" rx="${f(nw + 24)}" ry="34" fill="${skSh}" opacity=".85"/><rect x="${f(nw * .35)}" y="${f(chinY - 80)}" width="${f(nw)}" height="200" fill="${skSh}" opacity=".35"/></g>`;
+  bd += `<path d="${neck}" fill="${sk}" stroke="${INK}" stroke-width="${f(ink)}"/><clipPath id="nkc"><path d="${neck}"/></clipPath><g clip-path="url(#nkc)"><ellipse cx="${f(4 + S.tilt * 2)}" cy="${f(chinY - 2)}" rx="${f(nw + 24)}" ry="34" fill="${skSh}" opacity=".8" filter="url(#soft2)"/><rect x="${f(nw * .35)}" y="${f(chinY - 80)}" width="${f(nw)}" height="200" fill="${skSh}" opacity=".3" filter="url(#soft)"/></g>`;
   bd += bodyMarks(S, B);
   bd += bot.g + top.g + jac.g + arm.body + beltSvg(S, B) + necklaceSvg(S, B);
   // arms (each side): skin, sleeves, armor, hands, held items
-  const armLm = limb(B.armPts, B.armW);
   for (const [s, idx] of [[1, 0], [-1, 1]]) {
-    let a = `<g transform="scale(${s},1)">${skinLimb(armLm, s)}`;
+    const armLm = limb(sideB(B, s).armPts, B.armW, { cap: .55 });
+    let a = `<g transform="scale(${s},1)">${skinLimb(armLm, s, 'clA' + s)}`;
     const elb = armLm.c[Math.round(armLm.c.length * .5)];
     a += `<path d="M${f(elb[0] - 6)},${f(elb[1] - 6)}q6,6 2,14" stroke="${INK}" stroke-width="1.3" fill="none" opacity=".45"/>`;
     a += top.arms[idx] + jac.arms[idx] + arm.arms[idx] + '</g>';
@@ -560,16 +602,16 @@ function renderFigure(S) {
   hd += `<path d="${G.d}" fill="${sk}" stroke="${INK}" stroke-width="${f(ink * 1.15)}" stroke-linejoin="round"/>`;
   let fs = '';
   const shd = `M${f(G.hw * .5)},-150C${f(G.hw * .8)},-90 ${f(G.hw * .68)},-30 ${f(G.hw * .72)},20C${f(G.hw * .76)},70 ${f(G.hw * .42)},110 ${f(G.hw * .1)},170L${f(G.hw * 1.4)},170L${f(G.hw * 1.4)},-150Z`;
-  fs += `<path d="${shd}" fill="${skSh}" opacity=".5"/>`;
-  fs += `<ellipse cx="14" cy="${f(150 + G.cl)}" rx="${f(G.hw * .95)}" ry="40" fill="${skSh}" opacity=".4"/>`;
-  for (const s of [-1, 1]) fs += `<ellipse cx="${f(s * 36 * S.eyeSpace)}" cy="${f(S.eyeY - 4)}" rx="25" ry="15" fill="${skSh}" opacity=".15"/>`;
-  fs += `<ellipse cx="${f(-G.hw * .4)}" cy="-74" rx="26" ry="14" fill="#fff" opacity=".2" filter="url(#soft)"/><ellipse cx="${f(-36 * S.eyeSpace - 8)}" cy="30" rx="14" ry="7" fill="#fff" opacity=".18" filter="url(#soft)"/><path d="M-6,4C-5,20 -6,34 -9,44" stroke="#fff" stroke-width="3" opacity=".25" fill="none" stroke-linecap="round"/>`;
-  fs += `<ellipse cx="${f(-36 * S.eyeSpace - 4)}" cy="40" rx="20" ry="10" fill="#ff7a8a" opacity="${f(.1 + S.blush * .35)}" filter="url(#soft)"/><ellipse cx="${f(36 * S.eyeSpace + 4)}" cy="40" rx="20" ry="10" fill="#ff7a8a" opacity="${f(.1 + S.blush * .35)}" filter="url(#soft)"/>`;
+  fs += `<path d="${shd}" fill="${skSh}" opacity=".5" filter="url(#soft)"/>`;
+  fs += `<ellipse cx="14" cy="${f(150 + G.cl)}" rx="${f(G.hw * .95)}" ry="40" fill="${skSh}" opacity=".35" filter="url(#soft)"/>`;
+  for (const s of [-1, 1]) fs += `<ellipse cx="${f(s * 40 * S.eyeSpace)}" cy="${f(S.eyeY - 4)}" rx="25" ry="15" fill="${skSh}" opacity=".15"/>`;
+  fs += `<ellipse cx="${f(-G.hw * .4)}" cy="-74" rx="26" ry="14" fill="#fff" opacity=".2" filter="url(#soft)"/><ellipse cx="${f(-40 * S.eyeSpace - 8)}" cy="30" rx="14" ry="7" fill="#fff" opacity=".18" filter="url(#soft)"/><path d="M-6,4C-5,20 -6,34 -9,44" stroke="#fff" stroke-width="4" opacity=".14" filter="url(#soft2)" fill="none" stroke-linecap="round"/>`;
+  fs += `<ellipse cx="${f(-40 * S.eyeSpace - 4)}" cy="40" rx="20" ry="10" fill="#ff7a8a" opacity="${f(.1 + S.blush * .35)}" filter="url(#soft)"/><ellipse cx="${f(40 * S.eyeSpace + 4)}" cy="40" rx="20" ry="10" fill="#ff7a8a" opacity="${f(.1 + S.blush * .35)}" filter="url(#soft)"/>`;
   fs += marksSvg(Object.assign({}, S, { blush: 0 }), G);
   fs += `<g transform="translate(6,10) ${hairT}" opacity=".4">${H.cap ? `<path d="${H.cap}" fill="${skSh}"/>` : ''}${H.front.map(l => `<path d="${l.d}" fill="${skSh}"/>`).join('')}</g>`;
   if (S.rim > 0) fs += `<linearGradient id="rimG" gradientUnits="userSpaceOnUse" x1="${f(-G.hw)}" y1="-60" x2="${f(-G.hw * .25)}" y2="40"><stop offset="0" stop-color="${S.rimColor}"/><stop offset="1" stop-color="${S.rimColor}" stop-opacity="0"/></linearGradient><path d="${G.d}" fill="none" stroke="url(#rimG)" stroke-width="${f(3 + 6 * S.rim)}" opacity=".8" transform="translate(5,1)"/>`;
   hd += `<g clip-path="url(#faceClip)">${fs}</g>` + scarSvg(S, G);
-  const es = 36 * S.eyeSpace;
+  const es = 40 * S.eyeSpace;
   for (const s of [1, -1]) hd += `<g transform="translate(${f(s * es)},${f(S.eyeY)}) scale(${s},1) rotate(${f(-S.eyeTilt)})">${eyeSvg(S, s, 'ec' + (s > 0 ? 'R' : 'L'))}</g>`;
   for (const s of [1, -1]) hd += `<g transform="scale(${s},1)">${browSvg(S)}</g>`;
   hd += noseSvg(S) + beardSvg(S, G, 'full') + mouthSvg(S, G) + beardSvg(S, G, 'must');
@@ -584,13 +626,19 @@ function renderFigure(S) {
   if (H.part) hf += `<path d="M0,-146L1,-112" stroke="${INK}" stroke-width="1.8"/>`;
   if (H.rows) for (let i = -4; i <= 4; i++) { const x0 = i * 19, y0 = -88 + (x0 / 90) ** 2 * 36; hf += `<path d="M${x0},${f(y0)}C${f(x0 * 1.05)},-120 ${f(x0 * .7)},-138 ${f(x0 * .4)},-150" fill="none" stroke="${hcD}" stroke-width="5" stroke-dasharray="5 3"/>`; }
   hf += lockSet(H.front, hairFill) + locBands(H.front);
+  if (H.cap && !H.stipple) hf += `<clipPath id="capC"><path d="${H.cap}"/></clipPath><g clip-path="url(#capC)"><path d="M-80,-96C-40,-126 40,-128 84,-100" fill="none" stroke="${hiC(hc, .7)}" stroke-width="14" opacity=".4" filter="url(#soft2)"/></g>`;
   for (const [x, y, r] of H.coils) hf += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${hairFill}" ${hstroke}/><path d="M${f(x - r * .5)},${f(y + r * .1)}a${f(r * .45)},${f(r * .45)} 0 1,1 ${f(r * .7)},${f(r * .35)}" fill="none" stroke="${hcD}" stroke-width="1.6"/><path d="M${f(x - r * .55)},${f(y - r * .35)}a${f(r * .6)},${f(r * .6)} 0 0,1 ${f(r * .5)},-${f(r * .3)}" fill="none" stroke="${hcH}" stroke-width="2" opacity=".8"/>`;
   if (H.knot) { const [x, y, r] = H.knot; hf += `<circle cx="${x}" cy="${f(y)}" r="${f(r)}" fill="${hairFill}" ${hstroke}/><rect x="${x - r * .9}" y="${f(y + r * .55)}" width="${f(r * 1.8)}" height="7" rx="3" fill="${S.cTrim}" ${hstroke}/>`; }
   hf += '</g>';
   hd += hf + headwearSvg2(S) + glassesSvg(S);
   out += `<g transform="${headT}" class="headbob">${hd}</g>`;
   out += `<g class="aura">${auraFront(S, B)}</g>`;
-  return { svg: out, B };
+  return { svg: tintLines(out), B };
+}
+// recolour black contours into a darker shade of whatever they outline, like painted line art
+function tintLines(svg) {
+  const cache = {};
+  return svg.replace(new RegExp('fill="(#[0-9a-fA-F]{6})"([^>]*?)stroke="' + INK + '"', 'g'), (m, c, mid) => `fill="${c}"${mid}stroke="${cache[c] || (cache[c] = mix(shadeC(c, .62), INK, .4))}"`);
 }
 // greek headwear on top of the shared set
 function headwearSvg2(S) {

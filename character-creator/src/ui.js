@@ -46,7 +46,7 @@ const DEF = {
   seed: 21, house: 'hephaestus', cls: 'daedalean', houseColor: '#a1532a', houseColor2: '#ff9a3d', campName: 'Camp Aegis',
   name: 'Amara Diallo', pronouns: 'she/her', age: 16, city: 'newyork', claimed: 3, traits: ['clever', 'stubborn', 'protective'], flaw: 1, goal: 'Build something that makes her father finally notice her.',
   race: 'human', raceMark: 'none', tusks: 0, fangs: false,
-  height: 7.2, headScale: 1, shoulders: .98, chest: 1, bust: .4, waist: .92, hips: 1.08, torsoLen: 1, legLen: 1, armLen: 1, armThick: 1.02, thigh: 1.05, calf: 1, muscle: .5, neckW: .95, neckLen: 1, handSize: 1, footSize: 1, stance: .2, armAngle: 9,
+  height: 7.2, headScale: 1, shoulders: .98, chest: 1, bust: .4, waist: .92, hips: 1.08, torsoLen: 1, legLen: 1, armLen: 1, armThick: 1.02, thigh: 1.05, calf: 1, muscle: .5, neckW: .95, neckLen: 1, handSize: 1, footSize: 1, stance: .2, armAngle: 9, pose: .6,
   faceW: .96, cheek: .98, jaw: .74, chinW: .26, chinL: 2, forehead: 0, headY: 0, tilt: -1,
   skin: '#71432a', ears: 'human', earSize: 1, earY: 0,
   eyeShape: 'almond', eyeSize: 1.06, eyeSpace: 1, eyeTilt: 3, eyeY: 0, eyeOpen: .95, eyeColor: '#6b3f22', eyeColor2: '#3f7fb5', hetero: false, irisSize: 1.02, pupil: 'round', pupilSize: 1, gaze: 0, lashes: 1.1, liner: 0, eyeGlow: false, solidEyes: false,
@@ -61,7 +61,7 @@ const DEF = {
   handR: 'hammer', handL: 'wrench', quiver: false, belt: 'tools', satchel: false, necklace: 'none',
   headwear: 'goggles', cHat: '#2c2b36', glasses: 'none', mask: 'none', cMask: '#16151c',
   aura: 'embers', auraAmt: .5, magic: '#ff8a3d',
-  scene: 'forest', bgA: '#2b3a2a', bgB: '#ffb347', camera: 'full', inkW: 2.3, rim: .5, rimColor: '#ffb347', animate: true,
+  scene: 'forest', bgA: '#2b3a2a', bgB: '#ffb347', camera: 'upper', inkW: 1.7, rim: .5, rimColor: '#ffb347', animate: true,
 };
 const opt = arr => arr.map(v => Array.isArray(v) ? v : [v, cap(v.replace(/_/g, ' '))]);
 const L = (o, labels) => opt(o).map(([v, l]) => [v, (labels && labels[v]) || l]);
@@ -77,7 +77,7 @@ const TABS = [
     { h: 'Body type', c: [{ t: 'bodypre' }] },
     { h: 'Frame', c: [['height', 'Height', 6.6, 8.6, .01], ['headScale', 'Head size', .88, 1.14, .01], ['shoulders', 'Shoulder width', .82, 1.3, .01], ['chest', 'Chest', .82, 1.3, .01], ['bust', 'Bust', 0, 1.2, .01], ['waist', 'Waist', .78, 1.4, .01], ['hips', 'Hips', .82, 1.35, .01], ['torsoLen', 'Torso length', .9, 1.12, .01], ['legLen', 'Leg length', .9, 1.1, .01]] },
     { h: 'Limbs and tone', c: [['muscle', 'Muscle definition', 0, 1, .01], ['armThick', 'Arm thickness', .8, 1.4, .01], ['armLen', 'Arm length', .92, 1.08, .01], ['thigh', 'Thighs', .8, 1.4, .01], ['calf', 'Calves', .8, 1.3, .01], ['neckW', 'Neck width', .8, 1.4, .01], ['neckLen', 'Neck length', .7, 1.3, .01], ['handSize', 'Hand size', .85, 1.2, .01], ['footSize', 'Foot size', .85, 1.2, .01]] },
-    { h: 'Pose', c: [['stance', 'Stance width', -.4, 1.2, .01], ['armAngle', 'Arms out', 3, 22, .5], ['tilt', 'Head tilt', -8, 8, .5]] },
+    { h: 'Pose', c: [['pose', 'Relaxed hip-shot stance', 0, 1, .01], ['stance', 'Stance width', -.4, 1.2, .01], ['armAngle', 'Arms out', 3, 22, .5], ['tilt', 'Head tilt', -8, 8, .5]] },
     { h: 'Skin tone', c: [{ t: 'swatch', k: 'skin', l: 'Skin', o: SKINS }] },
   ] },
   { id: 'face', label: 'Face', groups: [
@@ -157,7 +157,7 @@ function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawNow
 function viewBox(B, cam) {
   if (cam === 'face') { const h = 560 * B.hs; return [-h * .3, -250 * B.hs, h * .6, h]; }
   if (cam === 'upper') { const top = -290, bot = B.yX + 60, h = bot - top; return [-h * .3, top, h * .6, h]; }
-  const top = -330, bot = B.ySole + 250, h = bot - top; return [-h * .3, top, h * .6, h];
+  const top = -300, bot = B.ySole + 190, h = bot - top; return [-h * .3, top, h * .6, h];
 }
 function drawNow() {
   const R = Object.assign({}, S, { outer: S.jacket, cOuter: S.jacket !== 'none' ? S.cJacket : S.cTop, hoodUp: S.headwear === 'hood' });
