@@ -115,7 +115,7 @@ const MAGIC = ['#7cf3ff', '#b46bff', '#ff5ec8', '#ffd25e', '#7dff8a', '#ff6a3d',
 
 /* ---------- face geometry ---------- */
 function faceGeo(S) {
-  const hw = 92 * S.faceW, ck = S.cheek, jw = S.jaw, cw = S.chinW, cl = S.chinL;
+  const hw = 83 * S.faceW, ck = S.cheek, jw = S.jaw, cw = S.chinW, cl = S.chinL;
   const P0 = [0, -134 - S.forehead];
   const segs = [
     [hw * .58, -134 - S.forehead, hw, -104 - S.forehead * .6, hw, -40],
@@ -262,11 +262,11 @@ const EYES = {
 };
 function eyeSvg(S, side, id) {
   const [ht0, hb0, pk, lift, crease] = EYES[S.eyeShape] || EYES.almond;
-  const s = S.eyeSize, w = 46 * s, ht = ht0 * 1.78 * s * S.eyeOpen, hb = hb0 * 1.5 * s * S.eyeOpen, lf = lift * s;
+  const s = S.eyeSize, w = 44 * s, ht = ht0 * 1.38 * s * S.eyeOpen, hb = hb0 * 1.3 * s * S.eyeOpen, lf = lift * s;
   const up = `M${f(-w / 2)},0C${f(-w / 2 + w * .22 + pk * .3)},${f(-ht * 1.05)} ${f(w / 2 - w * .26 + pk)},${f(-ht * 1.02 + lf * .3)} ${f(w / 2)},${f(lf)}`;
   const lo = `C${f(w / 2 - w * .25)},${f(hb * .95 + lf * .3)} ${f(-w / 2 + w * .28)},${f(hb)} ${f(-w / 2)},0Z`;
   const shape = up + lo, irisC = (side > 0 || !S.hetero) ? S.eyeColor : S.eyeColor2;
-  const ir = 14.6 * s * S.irisSize, gx = S.gaze * 5 * side, gy = ht * .06;
+  const ir = 13.2 * s * S.irisSize, gx = S.gaze * 5 * side, gy = -ht * .14;
   const ink = S.inkW;
   let g = `<clipPath id="${id}"><path d="${shape}"/></clipPath>`;
   if (S.eyeGlow) {
@@ -282,7 +282,7 @@ function eyeSvg(S, side, id) {
     else if (S.pupil !== 'none') g += `<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(ir * .42 * S.pupilSize)}" fill="${INK}"/>`;
     g += `<path d="M${f(gx - ir * .75)},${f(gy + ir * .35)}A${f(ir * .8)},${f(ir * .6)} 0 0,0 ${f(gx + ir * .75)},${f(gy + ir * .35)}A${f(ir * .9)},${f(ir * .45)} 0 0,1 ${f(gx - ir * .75)},${f(gy + ir * .35)}Z" fill="${hiC(irisC, .7)}" opacity=".55"/>`; // light pooling in the iris
     g += `<path d="M${f(-w)},${f(-ht * 1.4)}C${f(-w / 3)},${f(-ht * .1)} ${f(w / 3)},${f(-ht * .1)} ${f(w)},${f(-ht * 1.4)}Z" fill="${shadeC(irisC, .7)}" opacity=".38"/>`; // lid shadow
-    g += `<ellipse cx="${f(gx - ir * .36)}" cy="${f(gy - ir * .4)}" rx="${f(ir * .3)}" ry="${f(ir * .24)}" fill="#fff"/><circle cx="${f(gx + ir * .42)}" cy="${f(gy + ir * .3)}" r="${f(ir * .13)}" fill="#fff" opacity=".85"/>`;
+    g += `<ellipse cx="${f(gx - ir * .36)}" cy="${f(gy - ir * .4)}" rx="${f(ir * .22)}" ry="${f(ir * .18)}" fill="#fff" opacity=".9"/><circle cx="${f(gx + ir * .42)}" cy="${f(gy + ir * .3)}" r="${f(ir * .09)}" fill="#fff" opacity=".6"/>`;
     g += `</g>`;
   }
   // upper lid ink with lash flick, lower lid partial
@@ -290,20 +290,21 @@ function eyeSvg(S, side, id) {
   // tapered lash line: thin at the inner corner, heavy toward the outer corner, with a few flicked lashes
   const lashD = `M${f(-w / 2)},0C${f(-w / 2 + w * .22 + pk * .3)},${f(-ht * 1.05)} ${f(w / 2 - w * .26 + pk)},${f(-ht * 1.02 + lf * .3)} ${f(w / 2 + 2)},${f(lf)}C${f(w / 2 - w * .28 + pk)},${f(-ht * 1.02 + lf * .3 - 2.2 - lash * 2.2)} ${f(-w / 2 + w * .2 + pk * .3)},${f(-ht * 1.05 - 1.6 - lash)} ${f(-w / 2)},0Z`;
   g += `<path d="${lashD}" fill="${INK}" stroke="${INK}" stroke-width="${f(ink * .7)}" stroke-linejoin="round"/>`;
-  if (lash > 0) { const L = lash; g += `<path d="M${f(w / 2 - 3)},${f(lf - ht * .35)}Q${f(w / 2 + 5)},${f(lf - 3)} ${f(w / 2 + 7 + L * 5)},${f(lf - 6 - L * 3)}M${f(w * .36)},${f(-ht * .62)}Q${f(w * .44 + 2)},${f(-ht * .8)} ${f(w * .48 + 3 + L * 2)},${f(-ht * .85 - L * 2)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .75)}" stroke-linecap="round"/>`; }
+  if (lash > .4) { const L = lash; g += `<path d="M${f(w / 2 - 3)},${f(lf - ht * .35)}Q${f(w / 2 + 5)},${f(lf - 3)} ${f(w / 2 + 7 + L * 5)},${f(lf - 6 - L * 3)}M${f(w * .36)},${f(-ht * .62)}Q${f(w * .44 + 2)},${f(-ht * .8)} ${f(w * .48 + 3 + L * 2)},${f(-ht * .85 - L * 2)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .75)}" stroke-linecap="round"/>`; }
   if (S.liner > 0) g += `<path d="M${f(w / 2 - 8)},${f(lf - ht * .5)}L${f(w / 2 + 6 + S.liner * 12)},${f(lf - 4 - S.liner * 7)}L${f(w / 2 - 2)},${f(lf + 1)}Z" fill="${INK}"/>`;
   g += `<path d="M${f(w / 2 - 1)},${f(lf + 1)}C${f(w / 2 - w * .25)},${f(hb * .95 + lf * .3)} ${f(-w / 2 + w * .32)},${f(hb)} ${f(-w / 2 + 6)},${f(hb * .5)}" fill="none" stroke="${mix(INK, S.skin, .3)}" stroke-width="${f(ink * .6)}" stroke-linecap="round" opacity=".75"/>`;
-  if (crease) g += `<path d="M${f(-w * .3)},${f(-ht - 4 - crease)}C${f(-w * .05)},${f(-ht - 7 - crease * 2)} ${f(w * .3)},${f(-ht - 6 - crease)} ${f(w * .5)},${f(lf - ht * .7)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .45)}" opacity=".6" stroke-linecap="round"/>`;
+  g += `<path d="M${f(-w * .42)},${f(-ht * .7 - 6)}C${f(-w * .1)},${f(-ht - 9 - crease * 2)} ${f(w * .3)},${f(-ht - 8 - crease)} ${f(w * .5 + 2)},${f(lf - ht * .5 - 2)}" fill="none" stroke="${mix(INK, S.skin, .35)}" stroke-width="${f(ink * .7)}" opacity=".7" stroke-linecap="round"/>`;
+  if (crease > 1) g += `<path d="M${f(-w * .3)},${f(-ht - 4 - crease)}C${f(-w * .05)},${f(-ht - 7 - crease * 2)} ${f(w * .3)},${f(-ht - 6 - crease)} ${f(w * .5)},${f(lf - ht * .7)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .45)}" opacity=".6" stroke-linecap="round"/>`;
 
   // blink lid (animated)
   g += `<path class="lid" opacity="0" d="${up}C${f(w / 2 - w * .25)},${f(hb * .2)} ${f(-w / 2 + w * .28)},${f(hb * .3)} ${f(-w / 2)},0Z" fill="${S.skin}" stroke="${INK}" stroke-width="${ink}"/>`;
   return g;
 }
 function browSvg(S) {
-  const t = S.browThick, a = S.browArch, ex = S.browExp, by = -26 + S.browY - S.eyeSize * 2;
+  const t = S.browThick, a = S.browArch, ex = S.browExp, by = -24 + S.browY - S.eyeSize * 2;
   const inY = by + ex * 6, pkY = by - a - 2 - ex * 1.5, outY = by + 3 - ex * .8, x0 = 13 * S.eyeSpace + 4, x1 = 62 * S.eyeSpace;
   let d;
-  if (S.browStyle === 'straight') d = `M${x0},${f(inY - t)}L${f(x1 - 4)},${f(pkY - t * .6 + a)}L${x1},${f(outY + 1)}L${f(x1 - 6)},${f(pkY + t * .3 + a)}L${x0},${f(inY + t * .35)}Z`;
+  if (S.browStyle === 'straight') d = `M${x0},${f(inY - t * .9)}C${f(x0 + (x1 - x0) * .3)},${f(pkY - t * 1.1 + a * .6)} ${f(x1 - 14)},${f(pkY - t * .7 + a * .7)} ${x1},${f(outY + 1)}C${f(x1 - 12)},${f(pkY + t * .1 + a * .8)} ${f(x0 + (x1 - x0) * .3)},${f(pkY + t * .4 + a * .6)} ${x0},${f(inY + t * .45)}Z`;
   else if (S.browStyle === 'angled') d = `M${x0},${f(inY - t * .7)}L${f(x0 + (x1 - x0) * .62)},${f(pkY - t)}L${x1},${f(outY + 2)}L${f(x0 + (x1 - x0) * .6)},${f(pkY + t * .3)}L${x0},${f(inY + t * .45)}Z`;
   else d = `M${x0},${f(inY - t * .8)}C${f(x0 + 10)},${f(pkY - t * 1.2)} ${f(x1 - 16)},${f(pkY - t)} ${x1},${f(outY)}C${f(x1 - 14)},${f(pkY + t * .1)} ${f(x0 + 12)},${f(pkY + t * .5)} ${x0},${f(inY + t * .4)}Z`;
   const col = S.browColor;
@@ -315,22 +316,21 @@ function browSvg(S) {
 
 /* ---------- nose / mouth ---------- */
 function noseSvg(S) {
-  const k = S.noseSize, ns = S.nose, ink = S.inkW, sk = S.skin, sh = shadeC(sk, .42);
-  const tipY = 50 * k + S.noseY, wide = { button: .8, straight: 1, roman: 1, wide: 1.35, upturned: .9, pointed: .8, broad: 1.45, snout: 1.25 }[ns] || 1;
-  const nw = 12 * wide * k; let g = '';
-  // shadow side of bridge and under tip
-  g += `<path d="M5,${f(-6)}C${f(8 + (ns === 'roman' ? 6 : 0))},${f(tipY * .4)} ${f(nw * .7)},${f(tipY * .7)} ${f(nw * .9)},${f(tipY - 2)}L${f(nw * .3)},${f(tipY)}C${f(nw * .4)},${f(tipY * .6)} 3,${f(tipY * .3)} 1,-4Z" fill="${sh}" opacity=".32" filter="url(#soft2)"/>`;
-  g += `<path d="M${f(nw * .3)},${f(tipY)}Q${f(nw * .6)},${f(tipY + 10 * k)} ${f(-nw * .9)},${f(tipY + 5)}Q0,${f(tipY + 14 * k)} ${f(nw * 1.1)},${f(tipY + 3)}Z" fill="${sh}" opacity=".5"/>`;
-  if (ns === 'roman') g += `<path d="M6,${f(tipY * .25)}Q13,${f(tipY * .45)} ${f(9)},${f(tipY * .7)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .6)}" stroke-linecap="round"/>`;
-  else if (ns === 'pointed') g += `<path d="M6,${f(tipY * .3)}L${f(nw * .6)},${f(tipY - 2)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .5)}" stroke-linecap="round" opacity=".8"/>`;
-  else if (ns !== 'button') g += `<path d="M7,${f(tipY * .55)}Q${f(nw * .55)},${f(tipY * .75)} ${f(nw * .7)},${f(tipY - 4)}" fill="none" stroke="${mix(INK, sk, .35)}" stroke-width="${f(ink * .45)}" stroke-linecap="round" opacity=".45"/>`;
-  // tip and nostrils
-  const up = ns === 'upturned' ? -4 : 0, tipDrop = ns === 'pointed' ? 6 : 0;
-  g += `<path d="M${f(-nw * .45)},${f(tipY + 3 + up)}Q0,${f(tipY + 8 + tipDrop + up)} ${f(nw * .45)},${f(tipY + 3 + up)}" fill="none" stroke="${mix(INK, sk, .3)}" stroke-width="${f(ink * .55)}" stroke-linecap="round" opacity=".7"/>`;
-  g += `<path d="M${f(-nw)},${f(tipY - 2)}Q${f(-nw * 1.15)},${f(tipY + 5)} ${f(-nw * .55)},${f(tipY + 5 + up)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .8)}" stroke-linecap="round"/>`;
-  g += `<path d="M${f(nw)},${f(tipY - 2)}Q${f(nw * 1.15)},${f(tipY + 5)} ${f(nw * .55)},${f(tipY + 5 + up)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .8)}" stroke-linecap="round"/>`;
-  if (ns === 'upturned' || ns === 'broad' || ns === 'snout') g += `<ellipse cx="${f(-nw * .5)}" cy="${f(tipY + 4 + up)}" rx="${f(2.6 * k * wide)}" ry="1.8" fill="${INK}" opacity=".7"/><ellipse cx="${f(nw * .5)}" cy="${f(tipY + 4 + up)}" rx="${f(2.6 * k * wide)}" ry="1.8" fill="${INK}" opacity=".7"/>`;
-  g += `<ellipse cx="${f(-nw * .25)}" cy="${f(tipY - 4)}" rx="${f(nw * .28)}" ry="3" fill="#fff" opacity=".35"/>`;
+  const k = S.noseSize, ns = S.nose, ink = S.inkW, sk = S.skin, sh = shadeC(sk, .42), ln = mix(INK, sk, .3);
+  const tipY = 58 * k + S.noseY, wide = { button: .8, straight: 1, roman: 1, wide: 1.3, upturned: .9, pointed: .8, broad: 1.4, snout: 1.2 }[ns] || 1;
+  const nw = 12.5 * wide * k, up = ns === 'upturned' ? -4 : 0, drop = ns === 'pointed' ? 5 : 0, hump = ns === 'roman' ? 5 : 0;
+  let g = '';
+  // bridge: a soft shadow plane on the shadow side from the brow down to the tip
+  g += `<path d="M7,-22C${f(10 + hump)},${f(tipY * .3)} ${f(nw * .75)},${f(tipY * .7)} ${f(nw * 1.05)},${f(tipY + 2)}L${f(nw * .2)},${f(tipY + 4)}C${f(nw * .3)},${f(tipY * .6)} 4,${f(tipY * .3)} 1,-20Z" fill="${sh}" opacity=".4" filter="url(#soft2)"/>`;
+  g += `<path d="M8,${f(tipY * .3)}C${f(9 + hump)},${f(tipY * .55)} ${f(nw * .6)},${f(tipY * .78)} ${f(nw * .72)},${f(tipY - 6)}" fill="none" stroke="${ln}" stroke-width="${f(ink * .55)}" stroke-linecap="round" opacity=".55"/>`;
+  g += `<path d="M-4,${f(tipY * .1)}C-4,${f(tipY * .4)} -4,${f(tipY * .7)} -5,${f(tipY - 10)}" fill="none" stroke="#fff" stroke-width="4" opacity=".16" stroke-linecap="round" filter="url(#soft2)"/>`;
+  // ball of the nose, wings and nostrils
+  g += `<path d="M${f(-nw)},${f(tipY - 5 + up)}C${f(-nw * 1.3)},${f(tipY + 3 + up)} ${f(-nw * .9)},${f(tipY + 9 + up)} ${f(-nw * .45)},${f(tipY + 7 + up)}" fill="none" stroke="${ln}" stroke-width="${f(ink * .7)}" stroke-linecap="round"/>`;
+  g += `<path d="M${f(nw)},${f(tipY - 5 + up)}C${f(nw * 1.3)},${f(tipY + 3 + up)} ${f(nw * .9)},${f(tipY + 9 + up)} ${f(nw * .45)},${f(tipY + 7 + up)}" fill="none" stroke="${ln}" stroke-width="${f(ink * .8)}" stroke-linecap="round"/>`;
+  g += `<path d="M${f(-nw * .45)},${f(tipY + 7 + up)}Q0,${f(tipY + 11 + drop + up)} ${f(nw * .45)},${f(tipY + 7 + up)}" fill="none" stroke="${ln}" stroke-width="${f(ink * .45)}" opacity=".6"/>`;
+  for (const s of [-1, 1]) g += `<ellipse cx="${f(s * nw * .48)}" cy="${f(tipY + 6 + up)}" rx="${f(2.6 * wide * k)}" ry="1.6" fill="${shadeC(sk, .7)}" opacity=".75" transform="rotate(${s * 12} ${f(s * nw * .48)} ${f(tipY + 6 + up)})"/>`;
+  g += `<ellipse cx="3" cy="${f(tipY + 15 + up)}" rx="${f(nw * .9)}" ry="4" fill="${sh}" opacity=".35" filter="url(#soft2)"/>`;
+  g += `<ellipse cx="${f(-nw * .2)}" cy="${f(tipY - 1 + up)}" rx="${f(nw * .3)}" ry="2.6" fill="#fff" opacity=".4"/>`;
   if (S.pierceNose === 'stud') g += `<circle cx="${f(-nw * .8)}" cy="${f(tipY)}" r="2.2" fill="${S.metal}" stroke="${INK}" stroke-width=".8"/>`;
   if (S.pierceNose === 'ring') g += `<path d="M${f(-nw * .75)},${f(tipY + 1)}a4.5,4.5 0 1,0 6,4" fill="none" stroke="${S.metal}" stroke-width="2"/>`;
   if (S.pierceNose === 'septum') g += `<path d="M-5,${f(tipY + 7 + up)}a5,5 0 0,0 10,0" fill="none" stroke="${S.metal}" stroke-width="2.2"/>`;
@@ -341,7 +341,7 @@ const MOUTHS = { // [cornerL, cornerR, open, teeth]
   open: [1, 1, 12, 0], fierce: [2, 2, 6, 2], soft: [-2, -2, 0, 0], shout: [3, 3, 18, 1],
 };
 function mouthSvg(S, G) {
-  const [cl, cr2, op, teeth] = MOUTHS[S.mouth] || MOUTHS.neutral, mw = 24 * S.mouthW, lf = 5.6 * S.lips, y = 82 + S.mouthY, ink = S.inkW;
+  const [cl, cr2, op, teeth] = MOUTHS[S.mouth] || MOUTHS.neutral, mw = 26 * S.mouthW, lf = 6 * S.lips, y = 90 + S.mouthY, ink = S.inkW;
   const lipC = S.lipColor || mix(S.skin, '#b2453e', .32), lipA = S.lipAmt;
   const L = [-mw, cl], R = [mw, cr2];
   const midY = (cl + cr2) / 2;
@@ -479,7 +479,7 @@ function headwearSvg(S, layer) {
 }
 function glassesSvg(S) {
   const t = S.glasses; if (t === 'none') return '';
-  const es = 40 * S.eyeSpace, y = S.eyeY, m = S.metal, st = `stroke="${INK}" stroke-width="${f(S.inkW * .9)}"`;
+  const es = 39 * S.eyeSpace, y = S.eyeY, m = S.metal, st = `stroke="${INK}" stroke-width="${f(S.inkW * .9)}"`;
   if (t === 'round') return `<circle cx="${-es}" cy="${y}" r="22" fill="#cfe8f2" fill-opacity=".18" stroke="${m}" stroke-width="4"/><circle cx="${es}" cy="${y}" r="22" fill="#cfe8f2" fill-opacity=".18" stroke="${m}" stroke-width="4"/><circle cx="${-es}" cy="${y}" r="24" fill="none" ${st}/><circle cx="${es}" cy="${y}" r="24" fill="none" ${st}/><path d="M${-es + 22},${y - 4}Q0,${y - 14} ${es - 22},${y - 4}" fill="none" stroke="${m}" stroke-width="3"/><path d="M${-es - 22},${y - 4}L-96,${y - 8}M${es + 22},${y - 4}L96,${y - 8}" stroke="${m}" stroke-width="3"/><path d="M${-es - 10},${y - 10}l8,-6M${es - 10},${y - 10}l8,-6" stroke="#fff" stroke-width="2.5" opacity=".8"/>`;
   if (t === 'rect') return [-1, 1].map(s => `<rect x="${s * es - 24}" y="${y - 15}" width="48" height="30" rx="6" fill="#cfe8f2" fill-opacity=".15" stroke="${INK}" stroke-width="6"/><path d="M${s * es - 14},${y - 8}l8,-4" stroke="#fff" stroke-width="2" opacity=".8"/>`).join('') + `<path d="M${-es + 24},${y - 4}H${es - 24}M${-es - 24},${y - 6}L-96,${y - 8}M${es + 24},${y - 6}L96,${y - 8}" stroke="${INK}" stroke-width="4"/>`;
   if (t === 'shades') return [-1, 1].map(s => `<path d="M${s * es - 26},${y - 14}H${s * es + 26}C${s * es + 26},${y + 8} ${s * es + 16},${y + 18} ${s * es},${y + 18}C${s * es - 16},${y + 18} ${s * es - 26},${y + 8} ${s * es - 26},${y - 14}Z" fill="#14101c" ${st}/><path d="M${s * es - 16},${y - 8}l14,0" stroke="${S.magic}" stroke-width="3" opacity=".8"/>`).join('') + `<path d="M${-es + 26},${y - 12}H${es - 26}M${-es - 26},${y - 12}L-96,${y - 10}M${es + 26},${y - 12}L96,${y - 10}" stroke="${INK}" stroke-width="4"/>`;
@@ -491,14 +491,14 @@ function maskSvg(S, G) {
   const t = S.mask; if (t === 'none') return '';
   const c = S.cMask, hw = G.hw, st = `stroke="${INK}" stroke-width="${f(S.inkW * 1.1)}" stroke-linejoin="round"`;
   if (t === 'bandana') return `<path d="M${f(-hw * 1.01)},44C${f(-hw * .5)},36 ${f(hw * .5)},36 ${f(hw * 1.01)},44C${f(hw * .9)},120 30,${f(168 + G.cl)} 0,${f(172 + G.cl)}C-30,${f(168 + G.cl)} ${f(-hw * .9)},120 ${f(-hw * 1.01)},44Z" fill="${c}" ${st}/><path d="M-30,60C-20,90 -26,130 -14,160M30,60C26,100 30,130 16,160" stroke="#2a1648" stroke-width="3" fill="none" opacity=".3"/><path d="M${f(-hw * .9)},50C${f(-hw * .4)},44 ${f(hw * .4)},44 ${f(hw * .9)},50" stroke="#fff" stroke-width="3" fill="none" opacity=".25"/>`;
-  if (t === 'domino') { const es = 40 * S.eyeSpace, y = S.eyeY; return `<path d="M-96,${y - 6}C-80,${y - 32} -20,${y - 30} 0,${y - 12}C20,${y - 30} 80,${y - 32} 96,${y - 6}C90,${y + 22} 30,${y + 28} 0,${y + 10}C-30,${y + 28} -90,${y + 22} -96,${y - 6}Z" fill="${c}" ${st}/><ellipse cx="${-es}" cy="${y}" rx="16" ry="10" fill="#000" opacity="0"/>`; }
+  if (t === 'domino') { const es = 39 * S.eyeSpace, y = S.eyeY; return `<path d="M-96,${y - 6}C-80,${y - 32} -20,${y - 30} 0,${y - 12}C20,${y - 30} 80,${y - 32} 96,${y - 6}C90,${y + 22} 30,${y + 28} 0,${y + 10}C-30,${y + 28} -90,${y + 22} -96,${y - 6}Z" fill="${c}" ${st}/><ellipse cx="${-es}" cy="${y}" rx="16" ry="10" fill="#000" opacity="0"/>`; }
   if (t === 'respirator') return `<path d="M-50,50C-40,40 40,40 50,50L44,110C30,128 -30,128 -44,110Z" fill="#2c2b36" ${st}/><circle cx="-34" cy="96" r="14" fill="${S.metal}" ${st}/><circle cx="34" cy="96" r="14" fill="${S.metal}" ${st}/><path d="M-50,56L-${f(hw)},20M50,56L${f(hw)},20" stroke="${INK}" stroke-width="5"/>`;
   return '';
 }
 
 /* ---------- marks on the face (inside face clip) ---------- */
 function marksSvg(S, G) {
-  const R = rng(S.seed + 3), hw = G.hw, es = 40 * S.eyeSpace; let g = '';
+  const R = rng(S.seed + 3), hw = G.hw, es = 39 * S.eyeSpace; let g = '';
   if (S.freckles > 0) { const n = Math.round(S.freckles * 60); for (let i = 0; i < n; i++) { const side = R() < .5 ? -1 : 1, x = side * (8 + R() * 56), y = 20 + R() * 34 - Math.abs(x) * .1; g += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(.8 + R() * 1.4)}" fill="${S.glowFreckles ? S.magic : shadeC(S.skin, .55)}" opacity="${S.glowFreckles ? .95 : .6}"/>`; } }
   if (S.blush > 0) g += `<ellipse cx="${-es - 4}" cy="34" rx="24" ry="12" fill="#ff5a7a" opacity="${f(S.blush * .45)}" filter="url(#soft)"/><ellipse cx="${es + 4}" cy="34" rx="24" ry="12" fill="#ff5a7a" opacity="${f(S.blush * .45)}" filter="url(#soft)"/>`;
   if (S.shadowAmt > 0) for (const s of [-1, 1]) g += `<path d="M${s * (es - 22)},${S.eyeY - 6}C${s * (es - 16)},${S.eyeY - 28} ${s * (es + 20)},${S.eyeY - 28} ${s * (es + 26)},${S.eyeY - 4}Z" fill="${S.shadowColor}" opacity="${f(S.shadowAmt * .7)}" filter="url(#soft)"/>`;
@@ -526,7 +526,7 @@ function marksSvg(S, G) {
   return g;
 }
 function scarSvg(S, G) {
-  const t = S.scar, es = 40 * S.eyeSpace, c = mix(S.skin, '#ffffff', .35), c2 = mix(S.skin, '#b04a4a', .3); if (t === 'none') return '';
+  const t = S.scar, es = 39 * S.eyeSpace, c = mix(S.skin, '#ffffff', .35), c2 = mix(S.skin, '#b04a4a', .3); if (t === 'none') return '';
   const line = (d) => `<path d="${d}" stroke="${c2}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${c}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   if (t === 'eye') return line(`M${es - 6},${S.eyeY - 44}L${es + 10},${S.eyeY + 40}`) + [0, 1, 2, 3].map(i => `<path d="M${es - 8 + i * 4},${S.eyeY - 34 + i * 20}l8,-2" stroke="${INK}" stroke-width="1" opacity=".4"/>`).join('');
   if (t === 'cheek') return line(`M${-es - 30},30L${-es + 4},56`);

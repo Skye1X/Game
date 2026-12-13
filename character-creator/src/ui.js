@@ -14,6 +14,11 @@ const TRAITS = ['brave', 'sarcastic', 'loyal', 'curious', 'reckless', 'calm', 'f
 const MOODS = { Neutral: { mouth: 'neutral', browExp: 0, eyeOpen: 1, browY: 0 }, Confident: { mouth: 'smirk', browExp: .3, eyeOpen: .92, browY: 0 }, Happy: { mouth: 'smile', browExp: -.4, eyeOpen: .85, browY: -1 }, Laughing: { mouth: 'grin', browExp: -.6, eyeOpen: .7, browY: -2 }, Fierce: { mouth: 'fierce', browExp: 1.3, eyeOpen: .88, browY: 2 }, Shocked: { mouth: 'open', browExp: -1.2, eyeOpen: 1.2, browY: -6 }, Sad: { mouth: 'frown', browExp: -1.4, eyeOpen: .9, browY: -2 }, Battle_cry: { mouth: 'shout', browExp: 1.5, eyeOpen: 1, browY: 2 }, Soft: { mouth: 'soft', browExp: -.3, eyeOpen: .9, browY: 0 } };
 const SCENES = { Sunset: ['sunset', '#e0703a', '#ffd27a'], Ruins: ['ruins', '#c9a77a', '#f3e2bf'], Seaside: ['sea', '#7cc4e8', '#2a7fa8'], Campfire: ['forest', '#2b3a2a', '#ffb347'], 'City dusk': ['city', '#4a3a6b', '#ff9a6a'], 'Starry night': ['night', '#2a2d5a', '#9fb4ff'], Studio: ['studio', '#c9b8d9', '#ffffff'] };
 const SKINS = ['#fde4d0', '#f6d0ae', '#ebb78f', '#dca27a', '#c78a63', '#ad714d', '#8e5839', '#71432a', '#58331f', '#3e2417', '#f3d9c4', '#e6bfa4'];
+// women's and men's starting builds: they only move sliders, so every value stays customizable afterwards
+const FRAMES = {
+  fem: { frame: 'fem', pronouns: 'she/her', bust: .45, shoulders: .96, chest: 1, waist: .9, hips: 1.1, muscle: .4, neckW: .92, jaw: .72, chinW: .24, chinL: 2, faceW: .95, cheek: .99, browThick: 3.6, browStyle: 'arched', browArch: 3, lashes: 1.1, lips: 1.3, lipAmt: .35, blush: .25, adam: false, baseTop: false },
+  masc: { frame: 'masc', pronouns: 'he/him', bust: 0, shoulders: 1.1, chest: 1.06, waist: 1, hips: .96, muscle: .6, neckW: 1.18, armThick: 1.08, jaw: .84, chinW: .32, chinL: 8, faceW: .95, cheek: .96, browThick: 4.8, browStyle: 'straight', browArch: 1.5, lashes: .15, liner: 0, lips: .85, lipAmt: .08, blush: 0, adam: true, baseTop: false },
+};
 const BODY_PRESETS = {
   Lean: { shoulders: .95, chest: .95, bust: 0, waist: .9, hips: .95, muscle: .3, armThick: .9, thigh: .9, calf: .92 },
   Athletic: { shoulders: 1.06, chest: 1.05, waist: .94, hips: 1, muscle: .65, armThick: 1.06, thigh: 1.05, calf: 1.02 },
@@ -46,7 +51,7 @@ const DEF = {
   seed: 21, house: 'hephaestus', cls: 'daedalean', houseColor: '#a1532a', houseColor2: '#ff9a3d', campName: 'Camp Aegis',
   name: 'Amara Diallo', pronouns: 'she/her', age: 16, city: 'newyork', claimed: 3, traits: ['clever', 'stubborn', 'protective'], flaw: 1, goal: 'Build something that makes her father finally notice her.',
   race: 'human', raceMark: 'none', tusks: 0, fangs: false,
-  height: 7.2, headScale: 1, shoulders: .98, chest: 1, bust: .4, waist: .92, hips: 1.08, torsoLen: 1, legLen: 1, armLen: 1, armThick: 1.02, thigh: 1.05, calf: 1, muscle: .5, neckW: .95, neckLen: 1, handSize: 1, footSize: 1, stance: .2, armAngle: 9, pose: .6, baseTop: true, cBase: '#4a4550',
+  height: 7.2, headScale: 1, shoulders: .98, chest: 1, bust: .4, waist: .92, hips: 1.08, torsoLen: 1, legLen: 1, armLen: 1, armThick: 1.02, thigh: 1.05, calf: 1, muscle: .5, neckW: .95, neckLen: 1, handSize: 1, footSize: 1, stance: .2, armAngle: 9, pose: .6, frame: 'fem', adam: false, baseTop: false, baseShorts: false, cBase: '#4a4550',
   faceW: .96, cheek: .98, jaw: .74, chinW: .26, chinL: 2, forehead: 0, headY: 0, tilt: -1,
   skin: '#71432a', ears: 'human', earSize: 1, earY: 0,
   eyeShape: 'almond', eyeSize: 1.06, eyeSpace: 1, eyeTilt: 3, eyeY: 0, eyeOpen: .95, eyeColor: '#6b3f22', eyeColor2: '#3f7fb5', hetero: false, irisSize: 1.02, pupil: 'round', pupilSize: 1, gaze: 0, lashes: 1.1, liner: 0, eyeGlow: false, solidEyes: false,
@@ -74,6 +79,7 @@ const TABS = [
     { h: 'Quick start', c: [{ t: 'buttons', b: [['Random demigod', 'random'], ['Random face', 'randomFace'], ['Random body', 'randomBody'], ['Random outfit', 'randomFit']] }] },
   ] },
   { id: 'body', label: 'Body', groups: [
+    { h: 'Build', note: 'Starts the body and face from a women\'s or men\'s build. Every slider stays yours to change.', c: [{ t: 'framepre' }] },
     { h: 'Body type', c: [{ t: 'bodypre' }] },
     { h: 'Frame', c: [['height', 'Height', 6.6, 8.6, .01], ['headScale', 'Head size', .88, 1.14, .01], ['shoulders', 'Shoulder width', .82, 1.3, .01], ['chest', 'Chest', .82, 1.3, .01], ['bust', 'Bust', 0, 1.2, .01], ['waist', 'Waist', .78, 1.4, .01], ['hips', 'Hips', .82, 1.35, .01], ['torsoLen', 'Torso length', .9, 1.12, .01], ['legLen', 'Leg length', .9, 1.1, .01]] },
     { h: 'Limbs and tone', c: [['muscle', 'Muscle definition', 0, 1, .01], ['armThick', 'Arm thickness', .8, 1.4, .01], ['armLen', 'Arm length', .92, 1.08, .01], ['thigh', 'Thighs', .8, 1.4, .01], ['calf', 'Calves', .8, 1.3, .01], ['neckW', 'Neck width', .8, 1.4, .01], ['neckLen', 'Neck length', .7, 1.3, .01], ['handSize', 'Hand size', .85, 1.2, .01], ['footSize', 'Foot size', .85, 1.2, .01]] },
@@ -104,7 +110,7 @@ const TABS = [
     { h: 'Piercings', c: [{ t: 'chips', k: 'earring', o: [['none', 'No earrings'], ['studs', 'Studs'], ['hoops', 'Hoops'], ['stack', 'Stacked'], ['drop', 'Crystal drop']] }, { t: 'chips', k: 'pierceNose', o: [['none', 'No nose piercing'], ['stud', 'Nose stud'], ['ring', 'Nose ring'], ['septum', 'Septum']] }, { t: 'chips', k: 'pierceLip', o: [['none', 'No lip piercing'], ['ring', 'Lip ring'], ['stud', 'Labret']] }, { t: 'toggle', k: 'pierceBrow', l: 'Brow ring' }] },
   ] },
   { id: 'outfit', label: 'Outfit', groups: [
-    { h: 'Base layer', c: [{ t: 'toggle', k: 'baseTop', l: 'Sports top under everything' }, { t: 'swatch', k: 'cBase', l: 'Base layer colour', o: ['#4a4550', '#1f1d24', '#f3eee4', '#2f4a6b', '#6b2f3a', '#3f5a3a', '#c2526a', '#e9b949'] }] },
+    { h: 'Base layer', note: 'Off by default. Heroes under 18 always wear it.', c: [{ t: 'toggle', k: 'baseShorts', l: 'Athletic shorts' }, { t: 'toggle', k: 'baseTop', l: 'Sports top' }, { t: 'swatch', k: 'cBase', l: 'Base layer colour', o: ['#4a4550', '#1f1d24', '#f3eee4', '#2f4a6b', '#6b2f3a', '#3f5a3a', '#c2526a', '#e9b949'] }] },
     { h: 'Top', c: [{ t: 'chips', k: 'top', o: L(['none', 'camptee', 'tee', 'tank', 'crop', 'longsleeve', 'henley', 'shirt', 'turtleneck', 'hoodie', 'sweater', 'chiton'], { camptee: 'Camp tee', longsleeve: 'Long sleeve', chiton: 'Greek chiton', crop: 'Crop top' }) }, { t: 'swatch', k: 'cTop', l: 'Top colour', o: CLOTH }, { t: 'text', k: 'campName', l: 'Camp name on the camp tee' }] },
     { h: 'Jacket', c: [{ t: 'chips', k: 'jacket', o: L(['none', 'denim', 'leather', 'bomber', 'varsity', 'puffer', 'windbreaker', 'coat'], { coat: 'Long coat' }) }, { t: 'toggle', k: 'open', l: 'Wear it open' }, { t: 'swatch', k: 'cJacket', l: 'Jacket colour', o: CLOTH }] },
     { h: 'Bottoms', c: [{ t: 'chips', k: 'bottom', o: L(['none', 'jeans', 'cargo', 'joggers', 'leggings', 'shorts', 'bermuda', 'skirt', 'pleated', 'chitonskirt'], { chitonskirt: 'Long Greek skirt', pleated: 'Pleated skirt', bermuda: 'Long shorts' }) }, { t: 'toggle', k: 'rips', l: 'Ripped knees (jeans)' }, { t: 'swatch', k: 'cBottom', l: 'Bottoms colour', o: CLOTH.concat(['#3b5a86', '#22344f']) }] },
@@ -198,7 +204,7 @@ function randomFace() {
   S.browColor = lum(S.hairColor) > .6 ? shadeC(S.hairColor, .4) : S.hairColor; S.beardColor = S.hairColor;
   S.beard = S.pronouns === 'he/him' && S.age > 16 && Math.random() < .35 ? pick(['stubble', 'goatee', 'full', 'chinstrap']) : 'none';
 }
-function randomBody() { const p = pick(Object.keys(BODY_PRESETS)); Object.assign(S, { baseTop: S.pronouns !== 'he/him', height: 7.6, headScale: 1, legLen: 1, armLen: 1, bust: S.pronouns === 'she/her' ? rr(.2, .8) : 0, neckW: 1 }, BODY_PRESETS[p]); S.height += rr(-.3, .3); S.stance = rr(0, .6); }
+function randomBody() { const p = pick(Object.keys(BODY_PRESETS)); Object.assign(S, { height: 7.6, headScale: 1, legLen: 1, armLen: 1, bust: S.pronouns === 'she/her' ? rr(.2, .8) : 0, neckW: 1 }, BODY_PRESETS[p]); S.height += rr(-.3, .3); S.stance = rr(0, .6); }
 function randomFit() {
   applyClass(S.cls);
   S.cTop = pick(CLOTH); S.cBottom = pick(['#3b5a86', '#22344f', '#16151c', '#5a5a4a', '#6b4630', '#c9b28e', '#2c2b36']); S.cJacket = pick(CLOTH); S.cShoes = pick(CLOTH); S.cTrim = pick(['#6b4630', '#4b3022', '#7a2430', '#2c2b36']);
@@ -208,7 +214,10 @@ function randomFit() {
 function randomHero() {
   S.seed = Math.floor(Math.random() * 99999); S.pronouns = pick(['she/her', 'he/him', 'they/them']); S.age = Math.round(rr(13, 19));
   applyClass(pick(Object.keys(CLASSES))); applyHouse(pick(Object.keys(HOUSES)));
+  S.frame = S.pronouns === 'he/him' ? 'masc' : S.pronouns === 'she/her' ? 'fem' : pick(['fem', 'masc']);
   randomBody(); randomFace(); randomFit(); applyHouse(S.house);
+  if (S.frame === 'masc') Object.assign(S, { bust: 0, adam: true, jaw: Math.max(S.jaw, .8), chinW: Math.max(S.chinW, .3), lashes: .15, liner: 0, shadowAmt: 0, browThick: Math.max(S.browThick, 4.8), lips: Math.min(S.lips, 1), lipAmt: .08, blush: 0, shoulders: Math.max(S.shoulders, 1.04), hips: Math.min(S.hips, 1), neckW: Math.max(S.neckW, 1.1) });
+  else S.adam = false;
   S.name = pick(NAMES); S.city = pick(Object.keys(CITIES)); S.claimed = Math.floor(Math.random() * CLAIMED.length); S.flaw = Math.floor(Math.random() * FLAWS.length);
   S.traits = [...TRAITS].sort(() => Math.random() - .5).slice(0, 3); Object.assign(S, MOODS[pick(['Confident', 'Happy', 'Fierce', 'Neutral', 'Soft'])]);
 }
@@ -275,6 +284,7 @@ function ctl(c) {
     case 'house': return `<div class="cards">${Object.entries(HOUSES).map(([k, h]) => `<button class="card${S.house === k ? ' on' : ''}" role="radio" aria-checked="${S.house === k}" data-house="${k}" style="--hc:${h.c}"><i>${symbolSvgTag(k, h.c2)}</i><b>${h.n}</b><small>${h.t}</small></button>`).join('')}</div>`;
     case 'cls': return `<div class="cards wide">${Object.entries(CLASSES).map(([k, c]) => `<button class="card${S.cls === k ? ' on' : ''}" role="radio" aria-checked="${S.cls === k}" data-cls="${k}"><b>${c.n}</b><small>${c.t}</small></button>`).join('')}</div>`;
     case 'mood': return `<div class="chips">${Object.keys(MOODS).map(k => `<button data-mood="${k}">${k.replace('_', ' ')}</button>`).join('')}</div>`;
+    case 'framepre': return `<div class="chips" role="radiogroup">${[['fem', 'Women\'s build'], ['masc', 'Men\'s build']].map(([k, l]) => `<button role="radio" aria-checked="${S.frame === k}" data-frame="${k}">${l}</button>`).join('')}</div>`;
     case 'bodypre': return `<div class="chips">${Object.keys(BODY_PRESETS).map(k => `<button data-body="${k}">${k}</button>`).join('')}</div>`;
     case 'scenes': return `<div class="btns pal">${Object.entries(SCENES).map(([n, [s, a, b]]) => `<button class="act${S.scene === s ? ' on' : ''}" data-scene="${n}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${n}</button>`).join('')}</div>`;
     case 'toggle': return `<label class="tg"><input type="checkbox" data-k="${c.k}" ${S[c.k] ? 'checked' : ''}><span>${c.l}</span></label>`;
@@ -307,7 +317,8 @@ function onClick(e) {
   if (d.k && d.v !== undefined) { snap(); S[d.k] = typeof DEF[d.k] === 'number' ? +d.v : d.v; buildPanel(); draw(); return; }
   if (d.multi) { snap(); const arr = S[d.multi], i = arr.indexOf(d.v); if (i >= 0) arr.splice(i, 1); else { arr.push(d.v); if (arr.length > +d.max) arr.shift(); } buildPanel(); draw(); return; }
   if (d.mood) { snap(); Object.assign(S, MOODS[d.mood]); draw(); return; }
-  if (d.body) { snap(); Object.assign(S, { baseTop: S.pronouns !== 'he/him', height: 7.6, headScale: 1, legLen: 1, armLen: 1, neckW: 1, bust: S.bust }, BODY_PRESETS[d.body]); buildPanel(); draw(); return; }
+  if (d.frame) { snap(); Object.assign(S, FRAMES[d.frame]); buildPanel(); draw(); return; }
+  if (d.body) { snap(); Object.assign(S, { height: 7.6, headScale: 1, legLen: 1, armLen: 1, neckW: 1, bust: S.bust }, BODY_PRESETS[d.body]); buildPanel(); draw(); return; }
   if (d.scene) { snap(); [S.scene, S.bgA, S.bgB] = SCENES[d.scene]; buildPanel(); draw(); return; }
   const a = d.act; if (!a) return;
   if (a === 'random') { snap(); randomHero(); buildPanel(); draw(); }

@@ -243,7 +243,7 @@ const MAGIC = ['#7cf3ff', '#b46bff', '#ff5ec8', '#ffd25e', '#7dff8a', '#ff6a3d',
 
 /* ---------- face geometry ---------- */
 function faceGeo(S) {
-  const hw = 92 * S.faceW, ck = S.cheek, jw = S.jaw, cw = S.chinW, cl = S.chinL;
+  const hw = 83 * S.faceW, ck = S.cheek, jw = S.jaw, cw = S.chinW, cl = S.chinL;
   const P0 = [0, -134 - S.forehead];
   const segs = [
     [hw * .58, -134 - S.forehead, hw, -104 - S.forehead * .6, hw, -40],
@@ -390,11 +390,11 @@ const EYES = {
 };
 function eyeSvg(S, side, id) {
   const [ht0, hb0, pk, lift, crease] = EYES[S.eyeShape] || EYES.almond;
-  const s = S.eyeSize, w = 46 * s, ht = ht0 * 1.78 * s * S.eyeOpen, hb = hb0 * 1.5 * s * S.eyeOpen, lf = lift * s;
+  const s = S.eyeSize, w = 44 * s, ht = ht0 * 1.38 * s * S.eyeOpen, hb = hb0 * 1.3 * s * S.eyeOpen, lf = lift * s;
   const up = `M${f(-w / 2)},0C${f(-w / 2 + w * .22 + pk * .3)},${f(-ht * 1.05)} ${f(w / 2 - w * .26 + pk)},${f(-ht * 1.02 + lf * .3)} ${f(w / 2)},${f(lf)}`;
   const lo = `C${f(w / 2 - w * .25)},${f(hb * .95 + lf * .3)} ${f(-w / 2 + w * .28)},${f(hb)} ${f(-w / 2)},0Z`;
   const shape = up + lo, irisC = (side > 0 || !S.hetero) ? S.eyeColor : S.eyeColor2;
-  const ir = 14.6 * s * S.irisSize, gx = S.gaze * 5 * side, gy = ht * .06;
+  const ir = 13.2 * s * S.irisSize, gx = S.gaze * 5 * side, gy = -ht * .14;
   const ink = S.inkW;
   let g = `<clipPath id="${id}"><path d="${shape}"/></clipPath>`;
   if (S.eyeGlow) {
@@ -410,7 +410,7 @@ function eyeSvg(S, side, id) {
     else if (S.pupil !== 'none') g += `<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(ir * .42 * S.pupilSize)}" fill="${INK}"/>`;
     g += `<path d="M${f(gx - ir * .75)},${f(gy + ir * .35)}A${f(ir * .8)},${f(ir * .6)} 0 0,0 ${f(gx + ir * .75)},${f(gy + ir * .35)}A${f(ir * .9)},${f(ir * .45)} 0 0,1 ${f(gx - ir * .75)},${f(gy + ir * .35)}Z" fill="${hiC(irisC, .7)}" opacity=".55"/>`; // light pooling in the iris
     g += `<path d="M${f(-w)},${f(-ht * 1.4)}C${f(-w / 3)},${f(-ht * .1)} ${f(w / 3)},${f(-ht * .1)} ${f(w)},${f(-ht * 1.4)}Z" fill="${shadeC(irisC, .7)}" opacity=".38"/>`; // lid shadow
-    g += `<ellipse cx="${f(gx - ir * .36)}" cy="${f(gy - ir * .4)}" rx="${f(ir * .3)}" ry="${f(ir * .24)}" fill="#fff"/><circle cx="${f(gx + ir * .42)}" cy="${f(gy + ir * .3)}" r="${f(ir * .13)}" fill="#fff" opacity=".85"/>`;
+    g += `<ellipse cx="${f(gx - ir * .36)}" cy="${f(gy - ir * .4)}" rx="${f(ir * .22)}" ry="${f(ir * .18)}" fill="#fff" opacity=".9"/><circle cx="${f(gx + ir * .42)}" cy="${f(gy + ir * .3)}" r="${f(ir * .09)}" fill="#fff" opacity=".6"/>`;
     g += `</g>`;
   }
   // upper lid ink with lash flick, lower lid partial
@@ -418,20 +418,21 @@ function eyeSvg(S, side, id) {
   // tapered lash line: thin at the inner corner, heavy toward the outer corner, with a few flicked lashes
   const lashD = `M${f(-w / 2)},0C${f(-w / 2 + w * .22 + pk * .3)},${f(-ht * 1.05)} ${f(w / 2 - w * .26 + pk)},${f(-ht * 1.02 + lf * .3)} ${f(w / 2 + 2)},${f(lf)}C${f(w / 2 - w * .28 + pk)},${f(-ht * 1.02 + lf * .3 - 2.2 - lash * 2.2)} ${f(-w / 2 + w * .2 + pk * .3)},${f(-ht * 1.05 - 1.6 - lash)} ${f(-w / 2)},0Z`;
   g += `<path d="${lashD}" fill="${INK}" stroke="${INK}" stroke-width="${f(ink * .7)}" stroke-linejoin="round"/>`;
-  if (lash > 0) { const L = lash; g += `<path d="M${f(w / 2 - 3)},${f(lf - ht * .35)}Q${f(w / 2 + 5)},${f(lf - 3)} ${f(w / 2 + 7 + L * 5)},${f(lf - 6 - L * 3)}M${f(w * .36)},${f(-ht * .62)}Q${f(w * .44 + 2)},${f(-ht * .8)} ${f(w * .48 + 3 + L * 2)},${f(-ht * .85 - L * 2)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .75)}" stroke-linecap="round"/>`; }
+  if (lash > .4) { const L = lash; g += `<path d="M${f(w / 2 - 3)},${f(lf - ht * .35)}Q${f(w / 2 + 5)},${f(lf - 3)} ${f(w / 2 + 7 + L * 5)},${f(lf - 6 - L * 3)}M${f(w * .36)},${f(-ht * .62)}Q${f(w * .44 + 2)},${f(-ht * .8)} ${f(w * .48 + 3 + L * 2)},${f(-ht * .85 - L * 2)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .75)}" stroke-linecap="round"/>`; }
   if (S.liner > 0) g += `<path d="M${f(w / 2 - 8)},${f(lf - ht * .5)}L${f(w / 2 + 6 + S.liner * 12)},${f(lf - 4 - S.liner * 7)}L${f(w / 2 - 2)},${f(lf + 1)}Z" fill="${INK}"/>`;
   g += `<path d="M${f(w / 2 - 1)},${f(lf + 1)}C${f(w / 2 - w * .25)},${f(hb * .95 + lf * .3)} ${f(-w / 2 + w * .32)},${f(hb)} ${f(-w / 2 + 6)},${f(hb * .5)}" fill="none" stroke="${mix(INK, S.skin, .3)}" stroke-width="${f(ink * .6)}" stroke-linecap="round" opacity=".75"/>`;
-  if (crease) g += `<path d="M${f(-w * .3)},${f(-ht - 4 - crease)}C${f(-w * .05)},${f(-ht - 7 - crease * 2)} ${f(w * .3)},${f(-ht - 6 - crease)} ${f(w * .5)},${f(lf - ht * .7)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .45)}" opacity=".6" stroke-linecap="round"/>`;
+  g += `<path d="M${f(-w * .42)},${f(-ht * .7 - 6)}C${f(-w * .1)},${f(-ht - 9 - crease * 2)} ${f(w * .3)},${f(-ht - 8 - crease)} ${f(w * .5 + 2)},${f(lf - ht * .5 - 2)}" fill="none" stroke="${mix(INK, S.skin, .35)}" stroke-width="${f(ink * .7)}" opacity=".7" stroke-linecap="round"/>`;
+  if (crease > 1) g += `<path d="M${f(-w * .3)},${f(-ht - 4 - crease)}C${f(-w * .05)},${f(-ht - 7 - crease * 2)} ${f(w * .3)},${f(-ht - 6 - crease)} ${f(w * .5)},${f(lf - ht * .7)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .45)}" opacity=".6" stroke-linecap="round"/>`;
 
   // blink lid (animated)
   g += `<path class="lid" opacity="0" d="${up}C${f(w / 2 - w * .25)},${f(hb * .2)} ${f(-w / 2 + w * .28)},${f(hb * .3)} ${f(-w / 2)},0Z" fill="${S.skin}" stroke="${INK}" stroke-width="${ink}"/>`;
   return g;
 }
 function browSvg(S) {
-  const t = S.browThick, a = S.browArch, ex = S.browExp, by = -26 + S.browY - S.eyeSize * 2;
+  const t = S.browThick, a = S.browArch, ex = S.browExp, by = -24 + S.browY - S.eyeSize * 2;
   const inY = by + ex * 6, pkY = by - a - 2 - ex * 1.5, outY = by + 3 - ex * .8, x0 = 13 * S.eyeSpace + 4, x1 = 62 * S.eyeSpace;
   let d;
-  if (S.browStyle === 'straight') d = `M${x0},${f(inY - t)}L${f(x1 - 4)},${f(pkY - t * .6 + a)}L${x1},${f(outY + 1)}L${f(x1 - 6)},${f(pkY + t * .3 + a)}L${x0},${f(inY + t * .35)}Z`;
+  if (S.browStyle === 'straight') d = `M${x0},${f(inY - t * .9)}C${f(x0 + (x1 - x0) * .3)},${f(pkY - t * 1.1 + a * .6)} ${f(x1 - 14)},${f(pkY - t * .7 + a * .7)} ${x1},${f(outY + 1)}C${f(x1 - 12)},${f(pkY + t * .1 + a * .8)} ${f(x0 + (x1 - x0) * .3)},${f(pkY + t * .4 + a * .6)} ${x0},${f(inY + t * .45)}Z`;
   else if (S.browStyle === 'angled') d = `M${x0},${f(inY - t * .7)}L${f(x0 + (x1 - x0) * .62)},${f(pkY - t)}L${x1},${f(outY + 2)}L${f(x0 + (x1 - x0) * .6)},${f(pkY + t * .3)}L${x0},${f(inY + t * .45)}Z`;
   else d = `M${x0},${f(inY - t * .8)}C${f(x0 + 10)},${f(pkY - t * 1.2)} ${f(x1 - 16)},${f(pkY - t)} ${x1},${f(outY)}C${f(x1 - 14)},${f(pkY + t * .1)} ${f(x0 + 12)},${f(pkY + t * .5)} ${x0},${f(inY + t * .4)}Z`;
   const col = S.browColor;
@@ -443,22 +444,21 @@ function browSvg(S) {
 
 /* ---------- nose / mouth ---------- */
 function noseSvg(S) {
-  const k = S.noseSize, ns = S.nose, ink = S.inkW, sk = S.skin, sh = shadeC(sk, .42);
-  const tipY = 50 * k + S.noseY, wide = { button: .8, straight: 1, roman: 1, wide: 1.35, upturned: .9, pointed: .8, broad: 1.45, snout: 1.25 }[ns] || 1;
-  const nw = 12 * wide * k; let g = '';
-  // shadow side of bridge and under tip
-  g += `<path d="M5,${f(-6)}C${f(8 + (ns === 'roman' ? 6 : 0))},${f(tipY * .4)} ${f(nw * .7)},${f(tipY * .7)} ${f(nw * .9)},${f(tipY - 2)}L${f(nw * .3)},${f(tipY)}C${f(nw * .4)},${f(tipY * .6)} 3,${f(tipY * .3)} 1,-4Z" fill="${sh}" opacity=".32" filter="url(#soft2)"/>`;
-  g += `<path d="M${f(nw * .3)},${f(tipY)}Q${f(nw * .6)},${f(tipY + 10 * k)} ${f(-nw * .9)},${f(tipY + 5)}Q0,${f(tipY + 14 * k)} ${f(nw * 1.1)},${f(tipY + 3)}Z" fill="${sh}" opacity=".5"/>`;
-  if (ns === 'roman') g += `<path d="M6,${f(tipY * .25)}Q13,${f(tipY * .45)} ${f(9)},${f(tipY * .7)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .6)}" stroke-linecap="round"/>`;
-  else if (ns === 'pointed') g += `<path d="M6,${f(tipY * .3)}L${f(nw * .6)},${f(tipY - 2)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .5)}" stroke-linecap="round" opacity=".8"/>`;
-  else if (ns !== 'button') g += `<path d="M7,${f(tipY * .55)}Q${f(nw * .55)},${f(tipY * .75)} ${f(nw * .7)},${f(tipY - 4)}" fill="none" stroke="${mix(INK, sk, .35)}" stroke-width="${f(ink * .45)}" stroke-linecap="round" opacity=".45"/>`;
-  // tip and nostrils
-  const up = ns === 'upturned' ? -4 : 0, tipDrop = ns === 'pointed' ? 6 : 0;
-  g += `<path d="M${f(-nw * .45)},${f(tipY + 3 + up)}Q0,${f(tipY + 8 + tipDrop + up)} ${f(nw * .45)},${f(tipY + 3 + up)}" fill="none" stroke="${mix(INK, sk, .3)}" stroke-width="${f(ink * .55)}" stroke-linecap="round" opacity=".7"/>`;
-  g += `<path d="M${f(-nw)},${f(tipY - 2)}Q${f(-nw * 1.15)},${f(tipY + 5)} ${f(-nw * .55)},${f(tipY + 5 + up)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .8)}" stroke-linecap="round"/>`;
-  g += `<path d="M${f(nw)},${f(tipY - 2)}Q${f(nw * 1.15)},${f(tipY + 5)} ${f(nw * .55)},${f(tipY + 5 + up)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .8)}" stroke-linecap="round"/>`;
-  if (ns === 'upturned' || ns === 'broad' || ns === 'snout') g += `<ellipse cx="${f(-nw * .5)}" cy="${f(tipY + 4 + up)}" rx="${f(2.6 * k * wide)}" ry="1.8" fill="${INK}" opacity=".7"/><ellipse cx="${f(nw * .5)}" cy="${f(tipY + 4 + up)}" rx="${f(2.6 * k * wide)}" ry="1.8" fill="${INK}" opacity=".7"/>`;
-  g += `<ellipse cx="${f(-nw * .25)}" cy="${f(tipY - 4)}" rx="${f(nw * .28)}" ry="3" fill="#fff" opacity=".35"/>`;
+  const k = S.noseSize, ns = S.nose, ink = S.inkW, sk = S.skin, sh = shadeC(sk, .42), ln = mix(INK, sk, .3);
+  const tipY = 58 * k + S.noseY, wide = { button: .8, straight: 1, roman: 1, wide: 1.3, upturned: .9, pointed: .8, broad: 1.4, snout: 1.2 }[ns] || 1;
+  const nw = 12.5 * wide * k, up = ns === 'upturned' ? -4 : 0, drop = ns === 'pointed' ? 5 : 0, hump = ns === 'roman' ? 5 : 0;
+  let g = '';
+  // bridge: a soft shadow plane on the shadow side from the brow down to the tip
+  g += `<path d="M7,-22C${f(10 + hump)},${f(tipY * .3)} ${f(nw * .75)},${f(tipY * .7)} ${f(nw * 1.05)},${f(tipY + 2)}L${f(nw * .2)},${f(tipY + 4)}C${f(nw * .3)},${f(tipY * .6)} 4,${f(tipY * .3)} 1,-20Z" fill="${sh}" opacity=".4" filter="url(#soft2)"/>`;
+  g += `<path d="M8,${f(tipY * .3)}C${f(9 + hump)},${f(tipY * .55)} ${f(nw * .6)},${f(tipY * .78)} ${f(nw * .72)},${f(tipY - 6)}" fill="none" stroke="${ln}" stroke-width="${f(ink * .55)}" stroke-linecap="round" opacity=".55"/>`;
+  g += `<path d="M-4,${f(tipY * .1)}C-4,${f(tipY * .4)} -4,${f(tipY * .7)} -5,${f(tipY - 10)}" fill="none" stroke="#fff" stroke-width="4" opacity=".16" stroke-linecap="round" filter="url(#soft2)"/>`;
+  // ball of the nose, wings and nostrils
+  g += `<path d="M${f(-nw)},${f(tipY - 5 + up)}C${f(-nw * 1.3)},${f(tipY + 3 + up)} ${f(-nw * .9)},${f(tipY + 9 + up)} ${f(-nw * .45)},${f(tipY + 7 + up)}" fill="none" stroke="${ln}" stroke-width="${f(ink * .7)}" stroke-linecap="round"/>`;
+  g += `<path d="M${f(nw)},${f(tipY - 5 + up)}C${f(nw * 1.3)},${f(tipY + 3 + up)} ${f(nw * .9)},${f(tipY + 9 + up)} ${f(nw * .45)},${f(tipY + 7 + up)}" fill="none" stroke="${ln}" stroke-width="${f(ink * .8)}" stroke-linecap="round"/>`;
+  g += `<path d="M${f(-nw * .45)},${f(tipY + 7 + up)}Q0,${f(tipY + 11 + drop + up)} ${f(nw * .45)},${f(tipY + 7 + up)}" fill="none" stroke="${ln}" stroke-width="${f(ink * .45)}" opacity=".6"/>`;
+  for (const s of [-1, 1]) g += `<ellipse cx="${f(s * nw * .48)}" cy="${f(tipY + 6 + up)}" rx="${f(2.6 * wide * k)}" ry="1.6" fill="${shadeC(sk, .7)}" opacity=".75" transform="rotate(${s * 12} ${f(s * nw * .48)} ${f(tipY + 6 + up)})"/>`;
+  g += `<ellipse cx="3" cy="${f(tipY + 15 + up)}" rx="${f(nw * .9)}" ry="4" fill="${sh}" opacity=".35" filter="url(#soft2)"/>`;
+  g += `<ellipse cx="${f(-nw * .2)}" cy="${f(tipY - 1 + up)}" rx="${f(nw * .3)}" ry="2.6" fill="#fff" opacity=".4"/>`;
   if (S.pierceNose === 'stud') g += `<circle cx="${f(-nw * .8)}" cy="${f(tipY)}" r="2.2" fill="${S.metal}" stroke="${INK}" stroke-width=".8"/>`;
   if (S.pierceNose === 'ring') g += `<path d="M${f(-nw * .75)},${f(tipY + 1)}a4.5,4.5 0 1,0 6,4" fill="none" stroke="${S.metal}" stroke-width="2"/>`;
   if (S.pierceNose === 'septum') g += `<path d="M-5,${f(tipY + 7 + up)}a5,5 0 0,0 10,0" fill="none" stroke="${S.metal}" stroke-width="2.2"/>`;
@@ -469,7 +469,7 @@ const MOUTHS = { // [cornerL, cornerR, open, teeth]
   open: [1, 1, 12, 0], fierce: [2, 2, 6, 2], soft: [-2, -2, 0, 0], shout: [3, 3, 18, 1],
 };
 function mouthSvg(S, G) {
-  const [cl, cr2, op, teeth] = MOUTHS[S.mouth] || MOUTHS.neutral, mw = 24 * S.mouthW, lf = 5.6 * S.lips, y = 82 + S.mouthY, ink = S.inkW;
+  const [cl, cr2, op, teeth] = MOUTHS[S.mouth] || MOUTHS.neutral, mw = 26 * S.mouthW, lf = 6 * S.lips, y = 90 + S.mouthY, ink = S.inkW;
   const lipC = S.lipColor || mix(S.skin, '#b2453e', .32), lipA = S.lipAmt;
   const L = [-mw, cl], R = [mw, cr2];
   const midY = (cl + cr2) / 2;
@@ -607,7 +607,7 @@ function headwearSvg(S, layer) {
 }
 function glassesSvg(S) {
   const t = S.glasses; if (t === 'none') return '';
-  const es = 40 * S.eyeSpace, y = S.eyeY, m = S.metal, st = `stroke="${INK}" stroke-width="${f(S.inkW * .9)}"`;
+  const es = 39 * S.eyeSpace, y = S.eyeY, m = S.metal, st = `stroke="${INK}" stroke-width="${f(S.inkW * .9)}"`;
   if (t === 'round') return `<circle cx="${-es}" cy="${y}" r="22" fill="#cfe8f2" fill-opacity=".18" stroke="${m}" stroke-width="4"/><circle cx="${es}" cy="${y}" r="22" fill="#cfe8f2" fill-opacity=".18" stroke="${m}" stroke-width="4"/><circle cx="${-es}" cy="${y}" r="24" fill="none" ${st}/><circle cx="${es}" cy="${y}" r="24" fill="none" ${st}/><path d="M${-es + 22},${y - 4}Q0,${y - 14} ${es - 22},${y - 4}" fill="none" stroke="${m}" stroke-width="3"/><path d="M${-es - 22},${y - 4}L-96,${y - 8}M${es + 22},${y - 4}L96,${y - 8}" stroke="${m}" stroke-width="3"/><path d="M${-es - 10},${y - 10}l8,-6M${es - 10},${y - 10}l8,-6" stroke="#fff" stroke-width="2.5" opacity=".8"/>`;
   if (t === 'rect') return [-1, 1].map(s => `<rect x="${s * es - 24}" y="${y - 15}" width="48" height="30" rx="6" fill="#cfe8f2" fill-opacity=".15" stroke="${INK}" stroke-width="6"/><path d="M${s * es - 14},${y - 8}l8,-4" stroke="#fff" stroke-width="2" opacity=".8"/>`).join('') + `<path d="M${-es + 24},${y - 4}H${es - 24}M${-es - 24},${y - 6}L-96,${y - 8}M${es + 24},${y - 6}L96,${y - 8}" stroke="${INK}" stroke-width="4"/>`;
   if (t === 'shades') return [-1, 1].map(s => `<path d="M${s * es - 26},${y - 14}H${s * es + 26}C${s * es + 26},${y + 8} ${s * es + 16},${y + 18} ${s * es},${y + 18}C${s * es - 16},${y + 18} ${s * es - 26},${y + 8} ${s * es - 26},${y - 14}Z" fill="#14101c" ${st}/><path d="M${s * es - 16},${y - 8}l14,0" stroke="${S.magic}" stroke-width="3" opacity=".8"/>`).join('') + `<path d="M${-es + 26},${y - 12}H${es - 26}M${-es - 26},${y - 12}L-96,${y - 10}M${es + 26},${y - 12}L96,${y - 10}" stroke="${INK}" stroke-width="4"/>`;
@@ -619,14 +619,14 @@ function maskSvg(S, G) {
   const t = S.mask; if (t === 'none') return '';
   const c = S.cMask, hw = G.hw, st = `stroke="${INK}" stroke-width="${f(S.inkW * 1.1)}" stroke-linejoin="round"`;
   if (t === 'bandana') return `<path d="M${f(-hw * 1.01)},44C${f(-hw * .5)},36 ${f(hw * .5)},36 ${f(hw * 1.01)},44C${f(hw * .9)},120 30,${f(168 + G.cl)} 0,${f(172 + G.cl)}C-30,${f(168 + G.cl)} ${f(-hw * .9)},120 ${f(-hw * 1.01)},44Z" fill="${c}" ${st}/><path d="M-30,60C-20,90 -26,130 -14,160M30,60C26,100 30,130 16,160" stroke="#2a1648" stroke-width="3" fill="none" opacity=".3"/><path d="M${f(-hw * .9)},50C${f(-hw * .4)},44 ${f(hw * .4)},44 ${f(hw * .9)},50" stroke="#fff" stroke-width="3" fill="none" opacity=".25"/>`;
-  if (t === 'domino') { const es = 40 * S.eyeSpace, y = S.eyeY; return `<path d="M-96,${y - 6}C-80,${y - 32} -20,${y - 30} 0,${y - 12}C20,${y - 30} 80,${y - 32} 96,${y - 6}C90,${y + 22} 30,${y + 28} 0,${y + 10}C-30,${y + 28} -90,${y + 22} -96,${y - 6}Z" fill="${c}" ${st}/><ellipse cx="${-es}" cy="${y}" rx="16" ry="10" fill="#000" opacity="0"/>`; }
+  if (t === 'domino') { const es = 39 * S.eyeSpace, y = S.eyeY; return `<path d="M-96,${y - 6}C-80,${y - 32} -20,${y - 30} 0,${y - 12}C20,${y - 30} 80,${y - 32} 96,${y - 6}C90,${y + 22} 30,${y + 28} 0,${y + 10}C-30,${y + 28} -90,${y + 22} -96,${y - 6}Z" fill="${c}" ${st}/><ellipse cx="${-es}" cy="${y}" rx="16" ry="10" fill="#000" opacity="0"/>`; }
   if (t === 'respirator') return `<path d="M-50,50C-40,40 40,40 50,50L44,110C30,128 -30,128 -44,110Z" fill="#2c2b36" ${st}/><circle cx="-34" cy="96" r="14" fill="${S.metal}" ${st}/><circle cx="34" cy="96" r="14" fill="${S.metal}" ${st}/><path d="M-50,56L-${f(hw)},20M50,56L${f(hw)},20" stroke="${INK}" stroke-width="5"/>`;
   return '';
 }
 
 /* ---------- marks on the face (inside face clip) ---------- */
 function marksSvg(S, G) {
-  const R = rng(S.seed + 3), hw = G.hw, es = 40 * S.eyeSpace; let g = '';
+  const R = rng(S.seed + 3), hw = G.hw, es = 39 * S.eyeSpace; let g = '';
   if (S.freckles > 0) { const n = Math.round(S.freckles * 60); for (let i = 0; i < n; i++) { const side = R() < .5 ? -1 : 1, x = side * (8 + R() * 56), y = 20 + R() * 34 - Math.abs(x) * .1; g += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(.8 + R() * 1.4)}" fill="${S.glowFreckles ? S.magic : shadeC(S.skin, .55)}" opacity="${S.glowFreckles ? .95 : .6}"/>`; } }
   if (S.blush > 0) g += `<ellipse cx="${-es - 4}" cy="34" rx="24" ry="12" fill="#ff5a7a" opacity="${f(S.blush * .45)}" filter="url(#soft)"/><ellipse cx="${es + 4}" cy="34" rx="24" ry="12" fill="#ff5a7a" opacity="${f(S.blush * .45)}" filter="url(#soft)"/>`;
   if (S.shadowAmt > 0) for (const s of [-1, 1]) g += `<path d="M${s * (es - 22)},${S.eyeY - 6}C${s * (es - 16)},${S.eyeY - 28} ${s * (es + 20)},${S.eyeY - 28} ${s * (es + 26)},${S.eyeY - 4}Z" fill="${S.shadowColor}" opacity="${f(S.shadowAmt * .7)}" filter="url(#soft)"/>`;
@@ -654,7 +654,7 @@ function marksSvg(S, G) {
   return g;
 }
 function scarSvg(S, G) {
-  const t = S.scar, es = 40 * S.eyeSpace, c = mix(S.skin, '#ffffff', .35), c2 = mix(S.skin, '#b04a4a', .3); if (t === 'none') return '';
+  const t = S.scar, es = 39 * S.eyeSpace, c = mix(S.skin, '#ffffff', .35), c2 = mix(S.skin, '#b04a4a', .3); if (t === 'none') return '';
   const line = (d) => `<path d="${d}" stroke="${c2}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${c}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   if (t === 'eye') return line(`M${es - 6},${S.eyeY - 44}L${es + 10},${S.eyeY + 40}`) + [0, 1, 2, 3].map(i => `<path d="M${es - 8 + i * 4},${S.eyeY - 34 + i * 20}l8,-2" stroke="${INK}" stroke-width="1" opacity=".4"/>`).join('');
   if (t === 'cheek') return line(`M${-es - 30},30L${-es + 4},56`);
@@ -822,11 +822,10 @@ function bodyOutline(B, S) {
     parts[sd] = { arm, leg, Bs };
     const out = [];
     // neck and trapezius slope
-    for (const p of T) { if (p[1] > B.yS + 6) break; out.push(p); }
-    // deltoid cap
-    const C0 = arm.c[0], C1 = arm.c[1], tl = Math.hypot(C1[0] - C0[0], C1[1] - C0[1]) || 1, tx = (C1[0] - C0[0]) / tl, ty = (C1[1] - C0[1]) / tl, r = arm.W[0] * .55;
-    const tip = [C0[0] - tx * r, C0[1] - ty * r];
-    out.push(P(tip, arm.Rp[0], .1), [lerp(tip[0], arm.Rp[0][0], .55) + 6, lerp(tip[1], arm.Rp[0][1], .55) - 4]);
+    // deltoid: an elliptical cap around the shoulder joint that the trapezius slope runs into
+    const C0 = arm.c[0], rx = Math.hypot(arm.Rp[0][0] - C0[0], arm.Rp[0][1] - C0[1]), ry = rx * .8;
+    for (const p of T) { if (p[1] > B.yS + 8 || p[0] > C0[0] - rx * .45) break; out.push(p); }
+    for (let k = 0; k <= 5; k++) { const a = (-125 + k * 21) * Math.PI / 180; out.push([C0[0] + Math.cos(a) * rx, C0[1] + Math.sin(a) * ry]); }
     // outer arm to the wrist, then up the inner arm until it meets the ribcage
     out.push(...arm.Rp);
     const inner = arm.Lp.slice().reverse(); let pitY = B.yA;
@@ -995,9 +994,18 @@ function bottomsSvg(S, B, uid) {
   const fill = t === 'jeans' ? 'url(#jeans)' : c;
   let legs = '', g = '';
   if (len > 0) {
+    // trousers are one continuous shape too: waistband, over the hips, down each leg and back up to the crotch
+    const rise = B.yW + 26, lms = {};
+    for (const s of [1, -1]) lms[s] = limb(sideB(B, s).legPts, t === 'joggers' || t === 'leggings' ? B.legW : B.legWP, { e: e + (t === 'joggers' ? 5 : t === 'leggings' ? 1.5 : 0), t1: len, band: .3 });
+    const [P0, segs] = torsoSegs(B, e), T = sampleSym(P0, segs, 12);
+    const half = s => { const lm = lms[s], o = [[0, rise]]; for (const p of T) if (p[1] > rise && p[1] < B.yH + 8 && p[0] > 4) o.push(p); for (const p of lm.Rp) if (p[1] > B.yH + 30) o.push(p); for (const p of lm.Lp.slice().reverse()) { if (p[1] < B.yX + 8) break; o.push(p); } o.push([4, B.yX + 16 + e * .4]); return o; };
+    const R = half(1), L = half(-1).map(p => [-p[0], p[1]]).reverse(), pd = smoothClosed(R.concat(L.slice(0, -1)));
+    legs += `<clipPath id="pantsC"><path d="${pd}"/></clipPath><path d="${pd}" fill="${fill}"/><g clip-path="url(#pantsC)">`;
+    for (const s of [1, -1]) legs += `<g transform="scale(${s},1)"><path d="${s > 0 ? lms[s].sh : lms[s].lit}" fill="#2a1648" opacity="${s > 0 ? .3 : .2}" filter="url(#soft2)"/><path d="${s > 0 ? lms[s].lit : lms[s].sh}" fill="#fff" opacity=".07" filter="url(#soft2)"/></g>`;
+    legs += `<path d="M${f(-B.hw * .3)},${f(B.yX - 10)}Q0,${f(B.yX + 30)} ${f(B.hw * .3)},${f(B.yX - 10)}" fill="none" stroke="#2a1648" stroke-width="12" opacity=".12" filter="url(#soft2)"/><path d="M${f(B.hw * .4)},${f(rise)}C${f(B.hw * .9)},${f(B.yH)} ${f(B.hw * 1.1)},${f(B.yX)} ${f(B.hw * 1.3)},${f(B.yX + 40)}L900,${f(B.yX)}L900,${f(rise)}Z" fill="#2a1648" opacity=".18" filter="url(#soft)"/></g><path d="${pd}" fill="none" stroke="${INK}" stroke-width="${f(ink * 1.1)}" stroke-linejoin="round"/>`;
     for (const s of [1, -1]) {
-      const lm = limb(sideB(B, s).legPts, t === 'joggers' || t === 'leggings' ? B.legW : B.legWP, { e: e + (t === 'joggers' ? 5 : t === 'leggings' ? 1.5 : 0), t1: len, band: .3 });
-      legs += `<g transform="scale(${s},1)"><path d="${lm.d}" fill="${fill}" stroke="${INK}" stroke-width="${f(ink * 1.1)}" stroke-linejoin="round"/><path d="${lm.sh}" fill="#3a2140" opacity="${s > 0 ? .25 : .14}"/>`;
+      const lm = lms[s];
+      legs += `<g transform="scale(${s},1)">`;
       const i = Math.round(lm.c.length * .45), kc = lm.c[Math.min(i, lm.c.length - 1)];
       legs += `<path d="M${f(kc[0] - 14)},${f(kc[1] - 6)}q14,8 28,0M${f(kc[0] - 10)},${f(kc[1] + 12)}q10,5 20,0" fill="none" stroke="${shadeC(c, .4)}" stroke-width="2" opacity=".6"/>`;
       { // fabric: pull folds from the crotch toward the knee, a soft fold behind the knee, and stacking above the hem
@@ -1013,10 +1021,6 @@ function bottomsSvg(S, B, uid) {
       if (t === 'jeans' && S.rips) legs += `<path d="M${f(kc[0] - 12)},${f(kc[1] - 2)}h24M${f(kc[0] - 10)},${f(kc[1] + 6)}h20" stroke="#f3eee4" stroke-width="3" stroke-linecap="round"/>`;
       legs += `<path d="${sleeveCuff(lm)}" fill="none" stroke="${INK}" stroke-width="${f(ink)}"/></g>`;
     }
-    // pelvis piece
-    const tp = torsoPath(B, e);
-    const rise = B.yW + 26;
-    g += `<clipPath id="bc${uid}"><path d="M-2000,${f(rise)}H2000V${f(B.yX - 4)}H-2000Z"/></clipPath><g clip-path="url(#bc${uid})"><path d="${tp}" fill="${fill}" stroke="${INK}" stroke-width="${f(ink * 1.1)}"/></g>`;
     g += `<path d="M${f(-B.ww - e)},${f(rise)}Q0,${f(rise + 8)} ${f(B.ww + e)},${f(rise)}" stroke="${INK}" stroke-width="${f(ink * 1.1)}" fill="none"/>`;
     g += `<path d="M0,${f(rise + 6)}V${f(B.yX + 10)}" stroke="${INK}" stroke-width="${f(ink * .7)}" opacity=".6"/>`;
     if (t !== 'leggings') g += `<path d="M${f(-B.ww * .9)},${f(rise + 8)}C${f(-B.ww * .7)},${f(rise + 40)} ${f(-B.ww * .5)},${f(rise + 50)} ${f(-B.ww * .3)},${f(rise + 50)}M${f(B.ww * .9)},${f(rise + 8)}C${f(B.ww * .7)},${f(rise + 40)} ${f(B.ww * .5)},${f(rise + 50)} ${f(B.ww * .3)},${f(rise + 50)}" fill="none" stroke="${INK}" stroke-width="${f(ink * .6)}" opacity=".55"/>`;
@@ -1235,7 +1239,7 @@ function renderFigure(S) {
   const ink = S.inkW, sk = S.skin, skSh = mix(sk, '#5a2c40', .32), skHi = hiC(sk, .25), hc = S.hairColor, hcD = shadeC(hc, .35), hcH = hiC(hc, .5);
   const hs = B.hs;
   const headT = `translate(0,0) rotate(${f(S.tilt)} 0 ${f(B.yN)}) scale(${f(hs)})`;
-  const hairT = `scale(${f(S.faceW * .96 + .04)},1)`;
+  const hairT = `scale(${f((S.faceW * .96 + .04) * .93)},1)`;
   const hairFill = 'url(#hairG)', hairFillD = 'url(#hairGD)';
   const hstroke = `stroke="${INK}" stroke-width="${f(ink * 1.05)}" stroke-linejoin="round"`;
   const lockSet = (arr, fill, hi = true) => arr.map(l => `<path d="${l.d}" fill="${fill}" ${hstroke}/>` + l.s.map(s => `<path d="${s}" fill="none" stroke="${hcD}" stroke-width="1.4" opacity=".6"/>`).join('') + (hi && l.h ? `<path d="${l.h}" fill="none" stroke="${hcH}" stroke-width="${f(l.hw)}" stroke-linecap="round" opacity=".8"/>` : '')).join('');
@@ -1297,6 +1301,8 @@ function renderFigure(S) {
   const neck = `M${f(-nw)},${f(chinY - 70)}C${f(-nw)},${f(chinY + 10)} ${f(-nw - 2)},${f(B.yN - 10)} ${f(-nw - 10)},${f(B.yN + 8)}L${f(nw + 10)},${f(B.yN + 8)}C${f(nw + 2)},${f(B.yN - 10)} ${f(nw)},${f(chinY + 10)} ${f(nw)},${f(chinY - 70)}Z`;
   bd += top.back;
   bd += `<path d="${neck}" fill="${sk}" stroke="${INK}" stroke-width="${f(ink)}"/><clipPath id="nkc"><path d="${neck}"/></clipPath><g clip-path="url(#nkc)"><ellipse cx="${f(4 + S.tilt * 2)}" cy="${f(chinY - 2)}" rx="${f(nw + 24)}" ry="34" fill="${skSh}" opacity=".8" filter="url(#soft2)"/><rect x="${f(nw * .35)}" y="${f(chinY - 80)}" width="${f(nw)}" height="200" fill="${skSh}" opacity=".3" filter="url(#soft)"/></g>`;
+  bd += `<g fill="none" stroke="${skLine}" stroke-linecap="round" opacity=".38"><path d="M${f(-nw * .9)},${f(chinY - 20)}C${f(-nw * .6)},${f(chinY + 20)} ${f(-nw * .3)},${f(B.yN - 14)} -5,${f(B.yN + 2)}" stroke-width="1.2"/><path d="M${f(nw * .9)},${f(chinY - 20)}C${f(nw * .6)},${f(chinY + 20)} ${f(nw * .3)},${f(B.yN - 14)} 5,${f(B.yN + 2)}" stroke-width="1.2"/></g><path d="M-2,${f(B.yN - 2)}q2,5 5,0" fill="none" stroke="${skLine}" stroke-width="1" opacity=".4"/>`;
+  if (S.adam) bd += `<path d="M-6,${f(chinY + (B.yN - chinY) * .35)}q6,-5 12,0q-6,7 -12,0z" fill="${skHi}" opacity=".5"/><path d="M-6,${f(chinY + (B.yN - chinY) * .35 + 2)}q6,6 12,0" fill="none" stroke="${skLine}" stroke-width="1" opacity=".5"/>`;
   bd += bodyMarks(S, B);
   bd += bot.g + top.g + jac.g + arm.body + beltSvg(S, B) + necklaceSvg(S, B);
   // arms (each side): skin, sleeves, armor, hands, held items
@@ -1328,14 +1334,21 @@ function renderFigure(S) {
   const shd = `M${f(G.hw * .5)},-150C${f(G.hw * .8)},-90 ${f(G.hw * .68)},-30 ${f(G.hw * .72)},20C${f(G.hw * .76)},70 ${f(G.hw * .42)},110 ${f(G.hw * .1)},170L${f(G.hw * 1.4)},170L${f(G.hw * 1.4)},-150Z`;
   fs += `<path d="${shd}" fill="${skSh}" opacity=".5" filter="url(#soft)"/>`;
   fs += `<ellipse cx="14" cy="${f(150 + G.cl)}" rx="${f(G.hw * .95)}" ry="40" fill="${skSh}" opacity=".35" filter="url(#soft)"/>`;
-  for (const s of [-1, 1]) fs += `<ellipse cx="${f(s * 40 * S.eyeSpace)}" cy="${f(S.eyeY - 4)}" rx="25" ry="15" fill="${skSh}" opacity=".15"/>`;
-  fs += `<ellipse cx="${f(-G.hw * .4)}" cy="-74" rx="26" ry="14" fill="#fff" opacity=".2" filter="url(#soft)"/><ellipse cx="${f(-40 * S.eyeSpace - 8)}" cy="30" rx="14" ry="7" fill="#fff" opacity=".18" filter="url(#soft)"/><path d="M-6,4C-5,20 -6,34 -9,44" stroke="#fff" stroke-width="4" opacity=".14" filter="url(#soft2)" fill="none" stroke-linecap="round"/>`;
-  fs += `<ellipse cx="${f(-40 * S.eyeSpace - 4)}" cy="40" rx="20" ry="10" fill="#ff7a8a" opacity="${f(.1 + S.blush * .35)}" filter="url(#soft)"/><ellipse cx="${f(40 * S.eyeSpace + 4)}" cy="40" rx="20" ry="10" fill="#ff7a8a" opacity="${f(.1 + S.blush * .35)}" filter="url(#soft)"/>`;
+  // planes of the face: under the cheekbones, temples, along the jaw, chin highlight
+  for (const s of [-1, 1]) {
+    fs += `<ellipse cx="${f(s * G.hw * .74)}" cy="58" rx="20" ry="36" fill="${skSh}" opacity="${s > 0 ? .4 : .2}" filter="url(#soft2)" transform="rotate(${s * -18} ${f(s * G.hw * .74)} 58)"/>`;
+    fs += `<ellipse cx="${f(s * G.hw * .88)}" cy="-56" rx="16" ry="36" fill="${skSh}" opacity="${s > 0 ? .3 : .14}" filter="url(#soft2)"/>`;
+    fs += `<path d="M${f(s * G.hw * G.jw)},${f(80 + G.cl * .5)}Q${f(s * G.hw * G.cw * 1.4)},${f(116 + G.cl)} 0,${f(124 + G.cl)}" fill="none" stroke="${skSh}" stroke-width="10" opacity="${s > 0 ? .35 : .18}" filter="url(#soft2)"/>`;
+  }
+  fs += `<ellipse cx="-4" cy="${f(112 + G.cl)}" rx="12" ry="6" fill="#fff" opacity=".14" filter="url(#soft2)"/><ellipse cx="${f(-G.hw * .5)}" cy="26" rx="18" ry="10" fill="#fff" opacity=".12" filter="url(#soft2)"/>`;
+  for (const s of [-1, 1]) fs += `<ellipse cx="${f(s * 39 * S.eyeSpace)}" cy="${f(S.eyeY - 4)}" rx="25" ry="15" fill="${skSh}" opacity=".15"/>`;
+  fs += `<ellipse cx="${f(-G.hw * .4)}" cy="-74" rx="26" ry="14" fill="#fff" opacity=".2" filter="url(#soft)"/><ellipse cx="${f(-39 * S.eyeSpace - 8)}" cy="30" rx="14" ry="7" fill="#fff" opacity=".18" filter="url(#soft)"/><path d="M-6,4C-5,20 -6,34 -9,44" stroke="#fff" stroke-width="4" opacity=".14" filter="url(#soft2)" fill="none" stroke-linecap="round"/>`;
+  fs += `<ellipse cx="${f(-39 * S.eyeSpace - 4)}" cy="40" rx="20" ry="10" fill="#ff7a8a" opacity="${f(S.blush * .45)}" filter="url(#soft)"/><ellipse cx="${f(39 * S.eyeSpace + 4)}" cy="40" rx="20" ry="10" fill="#ff7a8a" opacity="${f(S.blush * .45)}" filter="url(#soft)"/>`;
   fs += marksSvg(Object.assign({}, S, { blush: 0 }), G);
   fs += `<g transform="translate(6,10) ${hairT}" opacity=".4">${H.cap ? `<path d="${H.cap}" fill="${skSh}"/>` : ''}${H.front.map(l => `<path d="${l.d}" fill="${skSh}"/>`).join('')}</g>`;
   if (S.rim > 0) fs += `<linearGradient id="rimG" gradientUnits="userSpaceOnUse" x1="${f(-G.hw)}" y1="-60" x2="${f(-G.hw * .25)}" y2="40"><stop offset="0" stop-color="${S.rimColor}"/><stop offset="1" stop-color="${S.rimColor}" stop-opacity="0"/></linearGradient><path d="${G.d}" fill="none" stroke="url(#rimG)" stroke-width="${f(3 + 6 * S.rim)}" opacity=".8" transform="translate(5,1)"/>`;
   hd += `<g clip-path="url(#faceClip)">${fs}</g>` + scarSvg(S, G);
-  const es = 40 * S.eyeSpace;
+  const es = 39 * S.eyeSpace;
   for (const s of [1, -1]) hd += `<g transform="translate(${f(s * es)},${f(S.eyeY)}) scale(${s},1) rotate(${f(-S.eyeTilt)})">${eyeSvg(S, s, 'ec' + (s > 0 ? 'R' : 'L'))}</g>`;
   for (const s of [1, -1]) hd += `<g transform="scale(${s},1)">${browSvg(S)}</g>`;
   hd += noseSvg(S) + beardSvg(S, G, 'full') + mouthSvg(S, G) + beardSvg(S, G, 'must');
@@ -1378,12 +1391,14 @@ function torsoShade(S, B, skSh, skHi) {
 }
 // what a hero wears under everything: fitted athletic shorts and, if chosen, a sports top
 function baseLayerSvg(S, B, BO) {
+  if (!S.baseShorts && !S.baseTop && (S.age ?? 18) >= 18) return '';
   const col = S.cBase || '#4a4550', ink = S.inkW, { yW, yX, yA, yC, nw, cw, yN } = B, hemY = yX + 40;
   let g = `<g clip-path="url(#bodyC)"><path d="M-900,${f(yW + 34)}Q0,${f(yW + 26)} 900,${f(yW + 34)}V${f(hemY)}H-900Z" fill="${col}"/>`;
   g += `<path d="M-900,${f(yW + 34)}Q0,${f(yW + 26)} 900,${f(yW + 34)}" fill="none" stroke="${shadeC(col, .45)}" stroke-width="10"/><path d="M-900,${f(hemY - 2)}H900" stroke="${shadeC(col, .5)}" stroke-width="${f(ink * 1.2)}"/>`;
   g += `<path d="M-14,${f(yX + 4)}Q0,${f(yX + 16)} 14,${f(yX + 4)}" fill="none" stroke="${shadeC(col, .5)}" stroke-width="1.6"/><path d="M-30,${f(yX + 8)}L-60,${f(hemY - 4)}M30,${f(yX + 8)}L60,${f(hemY - 4)}" stroke="${shadeC(col, .4)}" stroke-width="1.2" opacity=".6"/>`;
   g += `<path d="M0,${f(yW + 40)}V${f(yX + 10)}" stroke="${shadeC(col, .35)}" stroke-width="1.4" opacity=".7"/><path d="M${f(B.hw * .2)},${f(yW + 40)}C${f(B.hw * .6)},${f(yX - 40)} ${f(B.hw)},${f(yX)} ${f(B.hw + 60)},${f(hemY)}L900,${f(hemY)}L900,${f(yW)}Z" fill="#2a1648" opacity=".22" filter="url(#soft2)"/></g>`;
-  const top = S.baseTop ?? (S.bust > .3);
+  const minor = (S.age ?? 18) < 18, top = S.baseTop || (minor && S.frame !== 'masc');
+  if (!S.baseShorts && !minor) g = '';
   if (top) {
     const by = yC + 30 + S.bust * 14, sc = yA - 4 - S.bust * 4;
     g += `<clipPath id="tsoC"><path d="${torsoPath(B, 0, { bust: S.bust })}"/></clipPath><g clip-path="url(#tsoC)"><path d="M-900,${f(sc - 26)}L${f(-cw * .62)},${f(sc - 26)}C${f(-cw * .45)},${f(sc + 26)} ${f(cw * .45)},${f(sc + 26)} ${f(cw * .62)},${f(sc - 26)}L900,${f(sc - 26)}V${f(by)}Q0,${f(by + 8)} -900,${f(by)}Z" fill="${col}" stroke="${shadeC(col, .5)}" stroke-width="${f(ink)}"/><path d="M-900,${f(by - 10)}Q0,${f(by - 2)} 900,${f(by - 10)}" stroke="${shadeC(col, .45)}" stroke-width="8" fill="none"/><path d="M${f(cw * .2)},${f(sc)}C${f(cw * .7)},${f(yC)} ${f(cw * .9)},${f(by - 30)} ${f(cw + 30)},${f(by)}L900,${f(by)}L900,${f(sc - 40)}Z" fill="#2a1648" opacity=".22" filter="url(#soft2)"/></g>`;
@@ -1399,7 +1414,7 @@ function tintLines(svg) {
 // greek headwear on top of the shared set
 function headwearSvg2(S) {
   const t = S.headwear, ink = S.inkW, m = S.metal, st = `stroke="${INK}" stroke-width="${f(ink * 1.1)}" stroke-linejoin="round"`;
-  if (t === 'laurel' || t === 'olive') { const col = t === 'laurel' ? '#d8b45a' : '#7da34a'; let g = ''; for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const a = (195 + i * 15) * Math.PI / 180, x = s * Math.cos(a) * -98, y = -54 + Math.sin(a) * -60; g += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="12" ry="5" fill="${col}" stroke="${INK}" stroke-width="1.2" transform="rotate(${f(s * (i * 15 - 60))} ${f(x)} ${f(y)})"/>`; } return g; }
+  if (t === 'laurel' || t === 'olive') { const col = t === 'laurel' ? '#d8b45a' : '#7da34a'; let g = ''; for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const a = (195 + i * 15) * Math.PI / 180, x = s * Math.cos(a) * -92, y = -62 + Math.sin(a) * 34; g += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="12" ry="5" fill="${col}" stroke="${INK}" stroke-width="1.2" transform="rotate(${f(s * (i * 15 - 60))} ${f(x)} ${f(y)})"/>`; } return g; }
   if (t === 'flowers') { let g = `<path d="M-96,-70C-60,-100 60,-100 96,-70" stroke="#5f8a3a" stroke-width="5" fill="none"/>`; const cols = ['#ff9ac8', '#ffe08a', '#fff', '#c58aff']; for (let i = 0; i < 9; i++) { const x = -88 + i * 22, y = -72 - Math.sin(Math.PI * i / 8) * 22; g += `<g transform="translate(${x},${f(y)})">${[0, 72, 144, 216, 288].map(r => `<ellipse cx="0" cy="-6" rx="4.5" ry="7" fill="${cols[i % 4]}" stroke="${INK}" stroke-width="1" transform="rotate(${r})"/>`).join('')}<circle r="3.5" fill="#e9b949"/></g>`; } return g; }
   if (t === 'grapevine') { let g = `<path d="M-96,-68C-60,-100 60,-100 96,-68" stroke="#4f7a3a" stroke-width="6" fill="none"/>`; for (let i = 0; i < 7; i++) { const x = -80 + i * 27, y = -76 - Math.sin(Math.PI * i / 6) * 20; g += `<path d="M${x},${f(y)}q10,-14 22,-4q-8,12 -22,4z" fill="#7da34a" stroke="${INK}" stroke-width="1"/>`; } for (const s of [-1, 1]) g += `<g transform="translate(${s * 92},-40) scale(.7)">${symbolSvg('dionysus', '#7b4fc0', INK)}</g>`; return g; }
   if (t === 'helmet') return `<path d="M-104,-30C-112,-140 -60,-196 0,-196C60,-196 112,-140 104,-30L84,-30C84,-60 70,-80 40,-84H-40C-70,-80 -84,-60 -84,-30Z" fill="${m}" ${st}/><path d="M-8,-196C-4,-260 60,-280 120,-250C80,-230 40,-220 20,-190Z" fill="${S.cTrim}" ${st}/>${[0, 1, 2, 3, 4].map(i => `<path d="M${-4 + i * 22},${-196 - i * 10}l14,-30" stroke="${shadeC(S.cTrim, .35)}" stroke-width="2"/>`).join('')}<path d="M-80,-120C-40,-170 40,-170 80,-120" stroke="#fff" stroke-width="5" opacity=".4" fill="none"/>`;
@@ -1425,6 +1440,11 @@ const TRAITS = ['brave', 'sarcastic', 'loyal', 'curious', 'reckless', 'calm', 'f
 const MOODS = { Neutral: { mouth: 'neutral', browExp: 0, eyeOpen: 1, browY: 0 }, Confident: { mouth: 'smirk', browExp: .3, eyeOpen: .92, browY: 0 }, Happy: { mouth: 'smile', browExp: -.4, eyeOpen: .85, browY: -1 }, Laughing: { mouth: 'grin', browExp: -.6, eyeOpen: .7, browY: -2 }, Fierce: { mouth: 'fierce', browExp: 1.3, eyeOpen: .88, browY: 2 }, Shocked: { mouth: 'open', browExp: -1.2, eyeOpen: 1.2, browY: -6 }, Sad: { mouth: 'frown', browExp: -1.4, eyeOpen: .9, browY: -2 }, Battle_cry: { mouth: 'shout', browExp: 1.5, eyeOpen: 1, browY: 2 }, Soft: { mouth: 'soft', browExp: -.3, eyeOpen: .9, browY: 0 } };
 const SCENES = { Sunset: ['sunset', '#e0703a', '#ffd27a'], Ruins: ['ruins', '#c9a77a', '#f3e2bf'], Seaside: ['sea', '#7cc4e8', '#2a7fa8'], Campfire: ['forest', '#2b3a2a', '#ffb347'], 'City dusk': ['city', '#4a3a6b', '#ff9a6a'], 'Starry night': ['night', '#2a2d5a', '#9fb4ff'], Studio: ['studio', '#c9b8d9', '#ffffff'] };
 const SKINS = ['#fde4d0', '#f6d0ae', '#ebb78f', '#dca27a', '#c78a63', '#ad714d', '#8e5839', '#71432a', '#58331f', '#3e2417', '#f3d9c4', '#e6bfa4'];
+// women's and men's starting builds: they only move sliders, so every value stays customizable afterwards
+const FRAMES = {
+  fem: { frame: 'fem', pronouns: 'she/her', bust: .45, shoulders: .96, chest: 1, waist: .9, hips: 1.1, muscle: .4, neckW: .92, jaw: .72, chinW: .24, chinL: 2, faceW: .95, cheek: .99, browThick: 3.6, browStyle: 'arched', browArch: 3, lashes: 1.1, lips: 1.3, lipAmt: .35, blush: .25, adam: false, baseTop: false },
+  masc: { frame: 'masc', pronouns: 'he/him', bust: 0, shoulders: 1.1, chest: 1.06, waist: 1, hips: .96, muscle: .6, neckW: 1.18, armThick: 1.08, jaw: .84, chinW: .32, chinL: 8, faceW: .95, cheek: .96, browThick: 4.8, browStyle: 'straight', browArch: 1.5, lashes: .15, liner: 0, lips: .85, lipAmt: .08, blush: 0, adam: true, baseTop: false },
+};
 const BODY_PRESETS = {
   Lean: { shoulders: .95, chest: .95, bust: 0, waist: .9, hips: .95, muscle: .3, armThick: .9, thigh: .9, calf: .92 },
   Athletic: { shoulders: 1.06, chest: 1.05, waist: .94, hips: 1, muscle: .65, armThick: 1.06, thigh: 1.05, calf: 1.02 },
@@ -1457,7 +1477,7 @@ const DEF = {
   seed: 21, house: 'hephaestus', cls: 'daedalean', houseColor: '#a1532a', houseColor2: '#ff9a3d', campName: 'Camp Aegis',
   name: 'Amara Diallo', pronouns: 'she/her', age: 16, city: 'newyork', claimed: 3, traits: ['clever', 'stubborn', 'protective'], flaw: 1, goal: 'Build something that makes her father finally notice her.',
   race: 'human', raceMark: 'none', tusks: 0, fangs: false,
-  height: 7.2, headScale: 1, shoulders: .98, chest: 1, bust: .4, waist: .92, hips: 1.08, torsoLen: 1, legLen: 1, armLen: 1, armThick: 1.02, thigh: 1.05, calf: 1, muscle: .5, neckW: .95, neckLen: 1, handSize: 1, footSize: 1, stance: .2, armAngle: 9, pose: .6, baseTop: true, cBase: '#4a4550',
+  height: 7.2, headScale: 1, shoulders: .98, chest: 1, bust: .4, waist: .92, hips: 1.08, torsoLen: 1, legLen: 1, armLen: 1, armThick: 1.02, thigh: 1.05, calf: 1, muscle: .5, neckW: .95, neckLen: 1, handSize: 1, footSize: 1, stance: .2, armAngle: 9, pose: .6, frame: 'fem', adam: false, baseTop: false, baseShorts: false, cBase: '#4a4550',
   faceW: .96, cheek: .98, jaw: .74, chinW: .26, chinL: 2, forehead: 0, headY: 0, tilt: -1,
   skin: '#71432a', ears: 'human', earSize: 1, earY: 0,
   eyeShape: 'almond', eyeSize: 1.06, eyeSpace: 1, eyeTilt: 3, eyeY: 0, eyeOpen: .95, eyeColor: '#6b3f22', eyeColor2: '#3f7fb5', hetero: false, irisSize: 1.02, pupil: 'round', pupilSize: 1, gaze: 0, lashes: 1.1, liner: 0, eyeGlow: false, solidEyes: false,
@@ -1485,6 +1505,7 @@ const TABS = [
     { h: 'Quick start', c: [{ t: 'buttons', b: [['Random demigod', 'random'], ['Random face', 'randomFace'], ['Random body', 'randomBody'], ['Random outfit', 'randomFit']] }] },
   ] },
   { id: 'body', label: 'Body', groups: [
+    { h: 'Build', note: 'Starts the body and face from a women\'s or men\'s build. Every slider stays yours to change.', c: [{ t: 'framepre' }] },
     { h: 'Body type', c: [{ t: 'bodypre' }] },
     { h: 'Frame', c: [['height', 'Height', 6.6, 8.6, .01], ['headScale', 'Head size', .88, 1.14, .01], ['shoulders', 'Shoulder width', .82, 1.3, .01], ['chest', 'Chest', .82, 1.3, .01], ['bust', 'Bust', 0, 1.2, .01], ['waist', 'Waist', .78, 1.4, .01], ['hips', 'Hips', .82, 1.35, .01], ['torsoLen', 'Torso length', .9, 1.12, .01], ['legLen', 'Leg length', .9, 1.1, .01]] },
     { h: 'Limbs and tone', c: [['muscle', 'Muscle definition', 0, 1, .01], ['armThick', 'Arm thickness', .8, 1.4, .01], ['armLen', 'Arm length', .92, 1.08, .01], ['thigh', 'Thighs', .8, 1.4, .01], ['calf', 'Calves', .8, 1.3, .01], ['neckW', 'Neck width', .8, 1.4, .01], ['neckLen', 'Neck length', .7, 1.3, .01], ['handSize', 'Hand size', .85, 1.2, .01], ['footSize', 'Foot size', .85, 1.2, .01]] },
@@ -1515,7 +1536,7 @@ const TABS = [
     { h: 'Piercings', c: [{ t: 'chips', k: 'earring', o: [['none', 'No earrings'], ['studs', 'Studs'], ['hoops', 'Hoops'], ['stack', 'Stacked'], ['drop', 'Crystal drop']] }, { t: 'chips', k: 'pierceNose', o: [['none', 'No nose piercing'], ['stud', 'Nose stud'], ['ring', 'Nose ring'], ['septum', 'Septum']] }, { t: 'chips', k: 'pierceLip', o: [['none', 'No lip piercing'], ['ring', 'Lip ring'], ['stud', 'Labret']] }, { t: 'toggle', k: 'pierceBrow', l: 'Brow ring' }] },
   ] },
   { id: 'outfit', label: 'Outfit', groups: [
-    { h: 'Base layer', c: [{ t: 'toggle', k: 'baseTop', l: 'Sports top under everything' }, { t: 'swatch', k: 'cBase', l: 'Base layer colour', o: ['#4a4550', '#1f1d24', '#f3eee4', '#2f4a6b', '#6b2f3a', '#3f5a3a', '#c2526a', '#e9b949'] }] },
+    { h: 'Base layer', note: 'Off by default. Heroes under 18 always wear it.', c: [{ t: 'toggle', k: 'baseShorts', l: 'Athletic shorts' }, { t: 'toggle', k: 'baseTop', l: 'Sports top' }, { t: 'swatch', k: 'cBase', l: 'Base layer colour', o: ['#4a4550', '#1f1d24', '#f3eee4', '#2f4a6b', '#6b2f3a', '#3f5a3a', '#c2526a', '#e9b949'] }] },
     { h: 'Top', c: [{ t: 'chips', k: 'top', o: L(['none', 'camptee', 'tee', 'tank', 'crop', 'longsleeve', 'henley', 'shirt', 'turtleneck', 'hoodie', 'sweater', 'chiton'], { camptee: 'Camp tee', longsleeve: 'Long sleeve', chiton: 'Greek chiton', crop: 'Crop top' }) }, { t: 'swatch', k: 'cTop', l: 'Top colour', o: CLOTH }, { t: 'text', k: 'campName', l: 'Camp name on the camp tee' }] },
     { h: 'Jacket', c: [{ t: 'chips', k: 'jacket', o: L(['none', 'denim', 'leather', 'bomber', 'varsity', 'puffer', 'windbreaker', 'coat'], { coat: 'Long coat' }) }, { t: 'toggle', k: 'open', l: 'Wear it open' }, { t: 'swatch', k: 'cJacket', l: 'Jacket colour', o: CLOTH }] },
     { h: 'Bottoms', c: [{ t: 'chips', k: 'bottom', o: L(['none', 'jeans', 'cargo', 'joggers', 'leggings', 'shorts', 'bermuda', 'skirt', 'pleated', 'chitonskirt'], { chitonskirt: 'Long Greek skirt', pleated: 'Pleated skirt', bermuda: 'Long shorts' }) }, { t: 'toggle', k: 'rips', l: 'Ripped knees (jeans)' }, { t: 'swatch', k: 'cBottom', l: 'Bottoms colour', o: CLOTH.concat(['#3b5a86', '#22344f']) }] },
@@ -1609,7 +1630,7 @@ function randomFace() {
   S.browColor = lum(S.hairColor) > .6 ? shadeC(S.hairColor, .4) : S.hairColor; S.beardColor = S.hairColor;
   S.beard = S.pronouns === 'he/him' && S.age > 16 && Math.random() < .35 ? pick(['stubble', 'goatee', 'full', 'chinstrap']) : 'none';
 }
-function randomBody() { const p = pick(Object.keys(BODY_PRESETS)); Object.assign(S, { baseTop: S.pronouns !== 'he/him', height: 7.6, headScale: 1, legLen: 1, armLen: 1, bust: S.pronouns === 'she/her' ? rr(.2, .8) : 0, neckW: 1 }, BODY_PRESETS[p]); S.height += rr(-.3, .3); S.stance = rr(0, .6); }
+function randomBody() { const p = pick(Object.keys(BODY_PRESETS)); Object.assign(S, { height: 7.6, headScale: 1, legLen: 1, armLen: 1, bust: S.pronouns === 'she/her' ? rr(.2, .8) : 0, neckW: 1 }, BODY_PRESETS[p]); S.height += rr(-.3, .3); S.stance = rr(0, .6); }
 function randomFit() {
   applyClass(S.cls);
   S.cTop = pick(CLOTH); S.cBottom = pick(['#3b5a86', '#22344f', '#16151c', '#5a5a4a', '#6b4630', '#c9b28e', '#2c2b36']); S.cJacket = pick(CLOTH); S.cShoes = pick(CLOTH); S.cTrim = pick(['#6b4630', '#4b3022', '#7a2430', '#2c2b36']);
@@ -1619,7 +1640,10 @@ function randomFit() {
 function randomHero() {
   S.seed = Math.floor(Math.random() * 99999); S.pronouns = pick(['she/her', 'he/him', 'they/them']); S.age = Math.round(rr(13, 19));
   applyClass(pick(Object.keys(CLASSES))); applyHouse(pick(Object.keys(HOUSES)));
+  S.frame = S.pronouns === 'he/him' ? 'masc' : S.pronouns === 'she/her' ? 'fem' : pick(['fem', 'masc']);
   randomBody(); randomFace(); randomFit(); applyHouse(S.house);
+  if (S.frame === 'masc') Object.assign(S, { bust: 0, adam: true, jaw: Math.max(S.jaw, .8), chinW: Math.max(S.chinW, .3), lashes: .15, liner: 0, shadowAmt: 0, browThick: Math.max(S.browThick, 4.8), lips: Math.min(S.lips, 1), lipAmt: .08, blush: 0, shoulders: Math.max(S.shoulders, 1.04), hips: Math.min(S.hips, 1), neckW: Math.max(S.neckW, 1.1) });
+  else S.adam = false;
   S.name = pick(NAMES); S.city = pick(Object.keys(CITIES)); S.claimed = Math.floor(Math.random() * CLAIMED.length); S.flaw = Math.floor(Math.random() * FLAWS.length);
   S.traits = [...TRAITS].sort(() => Math.random() - .5).slice(0, 3); Object.assign(S, MOODS[pick(['Confident', 'Happy', 'Fierce', 'Neutral', 'Soft'])]);
 }
@@ -1686,6 +1710,7 @@ function ctl(c) {
     case 'house': return `<div class="cards">${Object.entries(HOUSES).map(([k, h]) => `<button class="card${S.house === k ? ' on' : ''}" role="radio" aria-checked="${S.house === k}" data-house="${k}" style="--hc:${h.c}"><i>${symbolSvgTag(k, h.c2)}</i><b>${h.n}</b><small>${h.t}</small></button>`).join('')}</div>`;
     case 'cls': return `<div class="cards wide">${Object.entries(CLASSES).map(([k, c]) => `<button class="card${S.cls === k ? ' on' : ''}" role="radio" aria-checked="${S.cls === k}" data-cls="${k}"><b>${c.n}</b><small>${c.t}</small></button>`).join('')}</div>`;
     case 'mood': return `<div class="chips">${Object.keys(MOODS).map(k => `<button data-mood="${k}">${k.replace('_', ' ')}</button>`).join('')}</div>`;
+    case 'framepre': return `<div class="chips" role="radiogroup">${[['fem', 'Women\'s build'], ['masc', 'Men\'s build']].map(([k, l]) => `<button role="radio" aria-checked="${S.frame === k}" data-frame="${k}">${l}</button>`).join('')}</div>`;
     case 'bodypre': return `<div class="chips">${Object.keys(BODY_PRESETS).map(k => `<button data-body="${k}">${k}</button>`).join('')}</div>`;
     case 'scenes': return `<div class="btns pal">${Object.entries(SCENES).map(([n, [s, a, b]]) => `<button class="act${S.scene === s ? ' on' : ''}" data-scene="${n}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${n}</button>`).join('')}</div>`;
     case 'toggle': return `<label class="tg"><input type="checkbox" data-k="${c.k}" ${S[c.k] ? 'checked' : ''}><span>${c.l}</span></label>`;
@@ -1718,7 +1743,8 @@ function onClick(e) {
   if (d.k && d.v !== undefined) { snap(); S[d.k] = typeof DEF[d.k] === 'number' ? +d.v : d.v; buildPanel(); draw(); return; }
   if (d.multi) { snap(); const arr = S[d.multi], i = arr.indexOf(d.v); if (i >= 0) arr.splice(i, 1); else { arr.push(d.v); if (arr.length > +d.max) arr.shift(); } buildPanel(); draw(); return; }
   if (d.mood) { snap(); Object.assign(S, MOODS[d.mood]); draw(); return; }
-  if (d.body) { snap(); Object.assign(S, { baseTop: S.pronouns !== 'he/him', height: 7.6, headScale: 1, legLen: 1, armLen: 1, neckW: 1, bust: S.bust }, BODY_PRESETS[d.body]); buildPanel(); draw(); return; }
+  if (d.frame) { snap(); Object.assign(S, FRAMES[d.frame]); buildPanel(); draw(); return; }
+  if (d.body) { snap(); Object.assign(S, { height: 7.6, headScale: 1, legLen: 1, armLen: 1, neckW: 1, bust: S.bust }, BODY_PRESETS[d.body]); buildPanel(); draw(); return; }
   if (d.scene) { snap(); [S.scene, S.bgA, S.bgB] = SCENES[d.scene]; buildPanel(); draw(); return; }
   const a = d.act; if (!a) return;
   if (a === 'random') { snap(); randomHero(); buildPanel(); draw(); }
