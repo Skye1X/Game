@@ -49,7 +49,7 @@ const CLASS_KIT = {
 
 const DEF = {
   seed: 21, house: 'hephaestus', cls: 'daedalean', houseColor: '#a1532a', houseColor2: '#ff9a3d', campName: 'Camp Aegis',
-  name: 'Amara Diallo', pronouns: 'she/her', age: 16, city: 'newyork', claimed: 3, traits: ['clever', 'stubborn', 'protective'], flaw: 1, goal: 'Build something that makes her father finally notice her.',
+  name: 'Amara Diallo', pronouns: 'she/her', age: 18, city: 'newyork', claimed: 3, traits: ['clever', 'stubborn', 'protective'], flaw: 1, goal: 'Build something that makes her father finally notice her.',
   race: 'human', raceMark: 'none', tusks: 0, fangs: false,
   height: 7.2, headScale: 1, shoulders: .98, chest: 1, bust: .4, waist: .92, hips: 1.08, torsoLen: 1, legLen: 1, armLen: 1, armThick: 1.02, thigh: 1.05, calf: 1, muscle: .5, neckW: .95, neckLen: 1, handSize: 1, footSize: 1, stance: .2, armAngle: 9, pose: .6, frame: 'fem', adam: false, baseTop: false, baseShorts: false, cBase: '#4a4550',
   faceW: .96, cheek: .98, jaw: .74, chinW: .26, chinL: 2, forehead: 0, headY: 0, tilt: -1,
@@ -138,7 +138,7 @@ const TABS = [
     { h: 'House colours', c: [{ t: 'swatch', k: 'houseColor', l: 'Main house colour (shield, emblem)', o: Object.values(HOUSES).map(h => h.c) }] },
   ] },
   { id: 'story', label: 'Story', groups: [
-    { h: 'Who they are', c: [{ t: 'text', k: 'name', l: 'Name' }, { t: 'chips', k: 'pronouns', o: [['she/her', 'she/her'], ['he/him', 'he/him'], ['they/them', 'they/them']] }, ['age', 'Age', 12, 30, 1], { t: 'select', k: 'city', l: 'Grew up in', o: Object.keys(CITIES).map(k => [k, CITIES[k][0]]) }] },
+    { h: 'Who they are', c: [{ t: 'text', k: 'name', l: 'Name' }, { t: 'chips', k: 'pronouns', o: [['she/her', 'she/her'], ['he/him', 'he/him'], ['they/them', 'they/them']] }, ['age', 'Age', 18, 30, 1], { t: 'select', k: 'city', l: 'Grew up in', o: Object.keys(CITIES).map(k => [k, CITIES[k][0]]) }] },
     { h: 'How they found out', c: [{ t: 'select', k: 'claimed', l: 'The day they learned what they are', o: CLAIMED.map((a, i) => [i, a]), num: true }] },
     { h: 'Personality', c: [{ t: 'multi', k: 'traits', o: TRAITS, max: 4 }, { t: 'select', k: 'flaw', l: 'Hamartia (fatal flaw)', o: FLAWS.map((a, i) => [i, a]), num: true }, { t: 'area', k: 'goal', l: 'What they want most' }] },
     { h: 'Storyteller prompt', note: 'Paste this into the AI storyteller to start the story with this demigod.', c: [{ t: 'prompt' }] },
@@ -158,7 +158,7 @@ function snap() { hist.push(JSON.stringify(S)); if (hist.length > 80) hist.shift
 function updUndo() { const u = $('#undo'), r = $('#redo'); if (u) u.disabled = !hist.length; if (r) r.disabled = !future.length; }
 function undo() { if (!hist.length) return; future.push(JSON.stringify(S)); S = JSON.parse(hist.pop()); afterLoad(); }
 function redo() { if (!future.length) return; hist.push(JSON.stringify(S)); S = JSON.parse(future.pop()); afterLoad(); }
-function afterLoad() { S = Object.assign({}, DEF, S); buildPanel(); draw(); updUndo(); }
+function afterLoad() { S = Object.assign({}, DEF, S); S.age = Math.max(18, +S.age || 18); buildPanel(); draw(); updUndo(); }
 let raf = 0;
 function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawNow); }
 function viewBox(B, cam) {
@@ -167,6 +167,7 @@ function viewBox(B, cam) {
   const top = -300, bot = B.ySole + 190, h = bot - top; return [-h * .3, top, h * .6, h];
 }
 function drawNow() {
+  if (!(S.age >= 18)) S.age = 18;
   const R = Object.assign({}, S, { outer: S.jacket, cOuter: S.jacket !== 'none' ? S.cJacket : S.cTop, hoodUp: S.headwear === 'hood' });
   try {
     const { svg, B } = renderFigure(R);
@@ -202,7 +203,7 @@ function randomFace() {
   S.hair = pick(['buzz', 'crop', 'sidepart', 'slick', 'curlytop', 'afro', 'cornrows', 'locs', 'braids', 'ponytail', 'buns', 'topknot', 'bob', 'pixie', 'curtain', 'wolf', 'longstraight', 'longwavy', 'undercut']);
   S.hairColor = Math.random() < .85 ? pick(HAIRC.slice(0, 11)) : pick(HAIRC.slice(11)); S.ombre = Math.random() < .25; S.hairColor2 = pick(HAIRC);
   S.browColor = lum(S.hairColor) > .6 ? shadeC(S.hairColor, .4) : S.hairColor; S.beardColor = S.hairColor;
-  S.beard = S.pronouns === 'he/him' && S.age > 16 && Math.random() < .35 ? pick(['stubble', 'goatee', 'full', 'chinstrap']) : 'none';
+  S.beard = S.pronouns === 'he/him' && S.age >= 18 && Math.random() < .35 ? pick(['stubble', 'goatee', 'full', 'chinstrap']) : 'none';
 }
 function randomBody() { const p = pick(Object.keys(BODY_PRESETS)); Object.assign(S, { height: 7.6, headScale: 1, legLen: 1, armLen: 1, bust: S.pronouns === 'she/her' ? rr(.2, .8) : 0, neckW: 1 }, BODY_PRESETS[p]); S.height += rr(-.3, .3); S.stance = rr(0, .6); }
 function randomFit() {
@@ -212,7 +213,7 @@ function randomFit() {
   const k = pick(Object.keys(SCENES)); [S.scene, S.bgA, S.bgB] = SCENES[k];
 }
 function randomHero() {
-  S.seed = Math.floor(Math.random() * 99999); S.pronouns = pick(['she/her', 'he/him', 'they/them']); S.age = Math.round(rr(13, 19));
+  S.seed = Math.floor(Math.random() * 99999); S.pronouns = pick(['she/her', 'he/him', 'they/them']); S.age = Math.round(rr(18, 24));
   applyClass(pick(Object.keys(CLASSES))); applyHouse(pick(Object.keys(HOUSES)));
   S.frame = S.pronouns === 'he/him' ? 'masc' : S.pronouns === 'she/her' ? 'fem' : pick(['fem', 'masc']);
   randomBody(); randomFace(); randomFit(); applyHouse(S.house);
