@@ -92,7 +92,7 @@ function bodyGeo(S) {
   const yN = chinY + 48 * S.neckLen, yS = yN + 16, sw = 158 * S.shoulders;
   const yA = yS + 82 * tl, yC = yS + 152 * tl, yW = yS + 352 * tl, yH = yW + 128 * tl, yX = yH + 118 * tl;
   const cw = 114 * S.chest, ww = 88 * S.waist, hw = 116 * S.hips;
-  const legL = HU * (S.height - 3.6) * S.legLen;
+  const legL = HU * (S.height - 3.85) * S.legLen;
   const yK = yX + legL * .48, yAk = yX + legL * .94, ySole = yX + legL;
   const m = .82 + .36 * S.muscle, st = S.stance;
   // arms
@@ -105,8 +105,8 @@ function bodyGeo(S) {
   const mu = S.muscle, at = S.armThick;
   // anatomical arm: deltoid cap, biceps/triceps, narrow elbow, forearm swell, slim wrist
   const armW = {
-    L: [[0, 34 * aw], [.09, 40 * aw * (1 + .12 * mu)], [.24, 31 * aw], [.36, 29 * aw * (1 + .1 * mu)], [.5, 19 * at + 2], [.6, 24 * aw * (1 + .08 * mu)], [.86, 15 * at + 2], [1, 12 * at + 2]],
-    M: [[0, 30 * aw], [.14, 24 * aw], [.3, 27 * aw * (1 + .16 * mu)], [.48, 18 * at + 2], [.6, 21 * aw], [.86, 13 * at + 2], [1, 11 * at + 2]],
+    L: [[0, 37 * aw], [.09, 44 * aw * (1 + .12 * mu)], [.24, 34 * aw], [.36, 32 * aw * (1 + .1 * mu)], [.5, 21 * at + 2], [.6, 27 * aw * (1 + .08 * mu)], [.86, 16 * at + 2], [1, 13 * at + 2]],
+    M: [[0, 33 * aw], [.14, 27 * aw], [.3, 30 * aw * (1 + .16 * mu)], [.48, 20 * at + 2], [.6, 24 * aw], [.86, 14 * at + 2], [1, 12 * at + 2]],
   };
   // legs
   const Hj = [hw * .5, yX - 80];
@@ -117,17 +117,18 @@ function bodyGeo(S) {
   const ca = S.calf, cm = ca * (.9 + .2 * mu);
   // anatomical leg: full hip and outer thigh, tapered knee, calf swell (inner lower than outer), fine ankle
   const legW = {
-    L: [[0, hw * .6], [.1, hw * .63], [.3, 56 * lt], [.47, 33 * ca + 2], [.57, 38 * cm], [.78, 24 * ca + 2], [.95, 16 * ca + 2], [1, 16 * ca + 2]],
-    M: [[0, hw * .5], [.12, 55 * lt], [.36, 42 * lt], [.48, 34 * ca + 2], [.6, 41 * cm], [.82, 23 * ca + 2], [.95, 16 * ca + 2], [1, 16 * ca + 2]],
+    L: [[0, hw * .5], [.1, hw * .56], [.3, 62 * lt], [.47, 36 * ca + 2], [.57, 42 * cm], [.78, 27 * ca + 2], [.95, 17 * ca + 2], [1, 17 * ca + 2]],
+    M: [[0, hw * .5], [.12, 50 * lt], [.36, 44 * lt], [.48, 37 * ca + 2], [.6, 45 * cm], [.82, 25 * ca + 2], [.95, 17 * ca + 2], [1, 17 * ca + 2]],
   };
   // looser envelope for trousers, sleeves and armor pieces
-  const legWP = { L: [[0, hw * .62 + 4], [.12, hw * .65 + 2], [.35, 58 * lt], [.55, 42 * cm + 2], [.8, 34 * ca + 2], [1, 32 * ca + 2]], M: [[0, hw * .52], [.14, 57 * lt], [.4, 44 * lt], [.6, 44 * cm], [.82, 32 * ca + 2], [1, 31 * ca + 2]] };
+  const legWP = { L: [[0, hw * .62 + 4], [.12, hw * .66 + 2], [.35, 64 * lt], [.55, 46 * cm + 2], [.8, 37 * ca + 2], [1, 34 * ca + 2]], M: [[0, hw * .52], [.14, 66 * lt], [.4, 52 * lt], [.6, 48 * cm], [.82, 34 * ca + 2], [1, 33 * ca + 2]] };
   return { hs, nw, chinY, yN, yS, yA, yC, yW, yH, yX, yK, yAk, ySole, sw, cw, ww, hw, m, J, E, Wr, armPts, armW, legPts, legW, legWP, Hj, K, Ak, legL, sides: { 1: Object.assign({}, armR, legRt), '-1': Object.assign({}, armL, legLt) } };
 }
 const sideB = (B, s) => Object.assign({}, B, B.sides[s < 0 ? '-1' : 1]);
-function torsoPath(B, e = 0, o = {}) {
+function torsoPath(B, e = 0, o = {}) { const [P0, segs] = torsoSegs(B, e, o); return sym(P0, segs); }
+function torsoSegs(B, e = 0, o = {}) {
   const { nw, yN, yS, yA, yC, yW, yH, yX, sw, cw, ww, hw } = B, bust = o.bust || 0;
-  return sym([0, yN - 6 - e * .4], [
+  return [[0, yN - 6 - e * .4], [
     [nw * .7, yN - 6 - e * .4, nw + 2 + e * .3, yN - 4 - e * .5, nw + 6 + e * .4, yN - e * .5],
     [nw + 26, yN + 2 - e * .8, sw * .6, yS - 4 - e, sw * .86 + e * .3, yS + 6 - e * .8],
     [sw * .98 + e, yS + 10 - e * .5, sw + 6 + e, yS + 26, sw + 4 + e, yS + 46],
@@ -137,30 +138,66 @@ function torsoPath(B, e = 0, o = {}) {
     [ww + 2 + e, yW + 54, hw + e, yH - 56, hw + e, yH],
     [hw + 1 + e, yH + 54, hw * .96 + e, yX - 24, hw * .92 + e, yX + 10 + e],
     [hw * .5, yX + 22 + e, 14, yX + 14 + e, 0, yX + 18 + e],
-  ]);
+  ]];
+}
+/* ---------- one continuous body silhouette ----------
+   Neck and trapezius flow into the deltoid, down the outer arm, back up the inner arm into the armpit,
+   down the ribs, waist and hip into the outer thigh, down to the ankle and up the inner leg to the crotch,
+   then the same on the other side (each side keeps its own pose). */
+function bodyOutline(B, S) {
+  const [P0, segs] = torsoSegs(B, 0, { bust: S.bust }), T = sampleSym(P0, segs, 12);
+  const torsoX = y => { let best = 0; for (let i = 1; i < T.length; i++) { const a = T[i - 1], b = T[i]; if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) best = Math.max(best, a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])); } return best; };
+  const parts = {};
+  const half = sd => {
+    const Bs = sideB(B, sd), arm = limb(Bs.armPts, B.armW), leg = limb(Bs.legPts, B.legW, { band: .3 });
+    parts[sd] = { arm, leg, Bs };
+    const out = [];
+    // neck and trapezius slope
+    for (const p of T) { if (p[1] > B.yS + 6) break; out.push(p); }
+    // deltoid cap
+    const C0 = arm.c[0], C1 = arm.c[1], tl = Math.hypot(C1[0] - C0[0], C1[1] - C0[1]) || 1, tx = (C1[0] - C0[0]) / tl, ty = (C1[1] - C0[1]) / tl, r = arm.W[0] * .55;
+    const tip = [C0[0] - tx * r, C0[1] - ty * r];
+    out.push(P(tip, arm.Rp[0], .1), [lerp(tip[0], arm.Rp[0][0], .55) + 6, lerp(tip[1], arm.Rp[0][1], .55) - 4]);
+    // outer arm to the wrist, then up the inner arm until it meets the ribcage
+    out.push(...arm.Rp);
+    const inner = arm.Lp.slice().reverse(); let pitY = B.yA;
+    for (const p of inner) { if (p[1] < B.yA - 6 || p[0] < torsoX(p[1]) + 3) { pitY = Math.max(p[1], B.yA - 6); break; } out.push(p); }
+    out.push([torsoX(pitY + 6) + 1, pitY + 8]);
+    // ribs, waist and hip
+    for (const p of T) if (p[1] > pitY + 12 && p[1] < B.yH + 8 && p[0] > 4) out.push(p);
+    // outer thigh to ankle, up the inner leg to the crotch
+    for (const p of leg.Rp) if (p[1] > B.yH + 30) out.push(p);
+    const lin = leg.Lp.slice().reverse();
+    for (const p of lin) { if (p[1] < B.yX + 6) break; out.push(p); }
+    out.push([4, B.yX + 14]);
+    return out;
+  };
+  const R = half(1), L = half(-1).map(p => [-p[0], p[1]]).reverse();
+  const pts = R.concat(L.slice(0, -1));
+  return { d: smoothClosed(pts), parts, T };
 }
 function handSvg(B, S, side, col, inkW, fist) {
   B = sideB(B, side);
   const W = B.Wr, E = B.E, ang = Math.atan2(W[0] - E[0], W[1] - E[1]) * 180 / Math.PI, k = S.handSize * 1.9;
   const d = fist
     ? `M-15,-6C-18,8 -18,22 -14,32C-8,40 8,40 14,32C18,22 18,8 15,-6Z`
-    : `M-14,-6C-18,10 -19,26 -16,40C-14,52 -10,62 -5,64C-2,66 2,66 6,62C10,58 14,48 15,36C17,22 16,8 14,-6Z`;
-  const thumb = `M-14,4C-24,10 -28,22 -24,32C-22,36 -18,34 -17,30C-16,22 -12,16 -10,14Z`;
+    : `M-13,-6C-16,8 -17,20 -16,30C-16,42 -14,54 -11,63C-9,68 -5,68 -4,63L-3,57C-2,67 3,70 5,64L6,58C7,66 12,66 13,60C14,50 15,40 15,30C16,18 15,6 13,-6Z`;
+  const thumb = `M-13,2C-21,10 -25,22 -22,33C-20,38 -15,37 -14,32C-14,24 -12,16 -9,12Z`;
   let g = `<g transform="translate(${f(side * W[0])},${f(W[1])}) rotate(${f(-side * ang)}) scale(${f(side * k)},${f(k)})">`;
   g += `<path d="${thumb}" fill="${col}" stroke="${INK}" stroke-width="${f(inkW / k)}" stroke-linejoin="round"/>`;
   g += `<path d="${d}" fill="${col}" stroke="${INK}" stroke-width="${f(inkW / k)}" stroke-linejoin="round"/>`;
   g += `<path d="M6,4C12,20 13,40 7,60" fill="none" stroke="${shadeC(col, .45)}" stroke-width="7" opacity=".45"/>`;
-  if (!fist) g += `<path d="M-6,34V56M0,36V60M6,34V54" stroke="${INK}" stroke-width="${f(inkW * .4 / k)}" opacity=".5" fill="none" stroke-linecap="round"/>`;
+  if (!fist) g += `<path d="M-4,40V60M1.5,42V62M7,40V58M-10,28Q0,32 12,27" stroke="${INK}" stroke-width="${f(inkW * .4 / k)}" opacity=".5" fill="none" stroke-linecap="round"/>`;
   else g += `<path d="M-12,14H12M-12,24H12" stroke="${INK}" stroke-width="${f(inkW * .4 / k)}" opacity=".5"/>`;
   return g + '</g>';
 }
 function footSvg(B, S, side, shoe, col, inkW) {
   B = sideB(B, side);
   const A = B.Ak, k = S.footSize * 1.25, y = A[1];
-  const bare = `M-14,0C-16,20 -20,40 -24,58C-24,68 -14,72 0,72C14,72 26,68 26,60C24,44 18,20 16,0Z`;
+  const bare = `M-13,0C-14,20 -16,40 -22,54C-26,62 -24,72 -12,74C-4,76 6,76 14,74C26,72 28,64 24,56C18,40 15,20 14,0Z`;
   let g = `<g transform="translate(${f(side * A[0])},${f(y)}) rotate(${f(side < 0 ? (S.pose ?? .6) * 14 : 0)}) scale(${f(side * k)},${f(k)})">`;
   if (shoe === 'none') {
-    g += `<path d="${bare}" fill="${S.skin}" stroke="${INK}" stroke-width="${f(inkW)}" stroke-linejoin="round"/><path d="M-18,66C-8,70 10,70 22,64" fill="none" stroke="${INK}" stroke-width="1" opacity=".5"/>`;
+    g += `<path d="${bare}" fill="${S.skin}" stroke="${INK}" stroke-width="${f(inkW)}" stroke-linejoin="round"/><path d="M-14,66q3,5 7,6M-5,68q3,5 7,6M4,68q3,5 6,5M12,66q3,4 6,4" fill="none" stroke="${INK}" stroke-width=".9" opacity=".45"/><path d="M6,8C12,24 16,40 20,58" fill="none" stroke="${shadeC(S.skin, .45)}" stroke-width="7" opacity=".35"/>`;
   } else if (shoe === 'sandals' || shoe === 'gladiator') {
     g += `<path d="${bare}" fill="${S.skin}" stroke="${INK}" stroke-width="${f(inkW)}" stroke-linejoin="round"/>`;
     g += `<path d="M-26,70C-12,76 14,76 28,68L28,74C14,80 -12,80 -26,76Z" fill="${shadeC(col, .2)}" stroke="${INK}" stroke-width="${f(inkW * .8)}"/>`;
@@ -294,6 +331,14 @@ function bottomsSvg(S, B, uid) {
       legs += `<g transform="scale(${s},1)"><path d="${lm.d}" fill="${fill}" stroke="${INK}" stroke-width="${f(ink * 1.1)}" stroke-linejoin="round"/><path d="${lm.sh}" fill="#3a2140" opacity="${s > 0 ? .25 : .14}"/>`;
       const i = Math.round(lm.c.length * .45), kc = lm.c[Math.min(i, lm.c.length - 1)];
       legs += `<path d="M${f(kc[0] - 14)},${f(kc[1] - 6)}q14,8 28,0M${f(kc[0] - 10)},${f(kc[1] + 12)}q10,5 20,0" fill="none" stroke="${shadeC(c, .4)}" stroke-width="2" opacity=".6"/>`;
+      { // fabric: pull folds from the crotch toward the knee, a soft fold behind the knee, and stacking above the hem
+        const n = lm.c.length, at = t => { const i = Math.min(n - 1, Math.round(t * (n - 1))); return [lm.c[i], lm.W[i], lm.N[i]]; }, fc = shadeC(c, .45);
+        const [c1, w1] = at(.12), [c2, w2] = at(.38), [c3, w3] = at(.62), [c4, w4] = at(.9);
+        legs += `<path d="M${f(c1[0] - w1 * .7)},${f(c1[1])}C${f(c1[0] - w1 * .2)},${f(c1[1] + 50)} ${f(c2[0] + w2 * .1)},${f(c2[1] - 40)} ${f(c2[0] + w2 * .4)},${f(c2[1])}" fill="none" stroke="${fc}" stroke-width="1.6" opacity=".55" stroke-linecap="round"/>`;
+        legs += `<path d="M${f(c1[0] - w1 * .6)},${f(c1[1] + 30)}C${f(c1[0] - w1 * .1)},${f(c1[1] + 70)} ${f(c2[0])},${f(c2[1] - 20)} ${f(c2[0] + w2 * .3)},${f(c2[1] + 10)}" fill="none" stroke="${fc}" stroke-width="7" opacity=".18" stroke-linecap="round" filter="url(#soft2)"/>`;
+        legs += `<path d="M${f(c3[0] + w3 * .5)},${f(c3[1] - 30)}C${f(c3[0] + w3 * .3)},${f(c3[1])} ${f(c3[0] + w3 * .5)},${f(c3[1] + 30)} ${f(c3[0] + w3 * .2)},${f(c3[1] + 60)}" fill="none" stroke="${fc}" stroke-width="1.3" opacity=".45" stroke-linecap="round"/>`;
+        if (len > .8) legs += `<path d="M${f(c4[0] - w4 * .8)},${f(c4[1] - 18)}q${f(w4 * .5)},8 ${f(w4 * .9)},0q${f(w4 * .4)},-6 ${f(w4 * .7)},2M${f(c4[0] - w4 * .7)},${f(c4[1] + 2)}q${f(w4 * .6)},7 ${f(w4 * 1.2)},-2" fill="none" stroke="${fc}" stroke-width="1.4" opacity=".55" stroke-linecap="round"/>`;
+      }
       if (t === 'cargo') legs += `<path d="M${f(B.hw * .78)},${f(B.yX + 60)}h34v58h-34z" fill="${shadeC(c, .12)}" stroke="${INK}" stroke-width="1.6"/><path d="M${f(B.hw * .78)},${f(B.yX + 74)}h34" stroke="${INK}" stroke-width="1.4"/>`;
       if (t === 'joggers') { const last = lm.c.length - 1, cc = lm.c[last]; legs += `<rect x="${f(cc[0] - lm.W[last])}" y="${f(cc[1] - 22)}" width="${f(lm.W[last] * 2)}" height="22" rx="5" fill="${shadeC(c, .2)}" stroke="${INK}" stroke-width="1.4"/>`; }
       if (t === 'jeans' && S.rips) legs += `<path d="M${f(kc[0] - 12)},${f(kc[1] - 2)}h24M${f(kc[0] - 10)},${f(kc[1] + 6)}h20" stroke="#f3eee4" stroke-width="3" stroke-linecap="round"/>`;
@@ -543,6 +588,7 @@ function renderFigure(S) {
   <clipPath id="faceClip"><path d="${G.d}"/></clipPath></defs>`;
   // painted limb: base, soft core shadow on the side away from the light, soft highlight, then a tinted contour
   const skLine = mix(shadeC(sk, .6), INK, .35);
+  const limbShade = (lm, s) => `<path d="${s > 0 ? lm.sh : lm.lit}" fill="${skSh}" opacity=".7" filter="url(#soft2)"/><path d="${s > 0 ? lm.lit : lm.sh}" fill="${skHi}" opacity=".28" filter="url(#soft2)" transform="translate(${s > 0 ? 3 : -3},0)"/><path d="${s > 0 ? lm.outer : lm.inner}" fill="none" stroke="${mix(sk, '#ff8a5c', .35)}" stroke-width="5" opacity=".35" filter="url(#soft2)"/>`;
   const skinLimb = (lm, s, id) => `<clipPath id="${id}"><path d="${lm.d}"/></clipPath><path d="${lm.d}" fill="${sk}"/><g clip-path="url(#${id})"><path d="${s > 0 ? lm.sh : lm.lit}" fill="${skSh}" opacity=".7" filter="url(#soft2)"/><path d="${s > 0 ? lm.lit : lm.sh}" fill="${skHi}" opacity=".28" filter="url(#soft2)" transform="translate(${s > 0 ? 3 : -3},0)"/><path d="${s > 0 ? lm.outer : lm.inner}" fill="none" stroke="${mix(sk, '#ff8a5c', .35)}" stroke-width="5" opacity=".35" filter="url(#soft2)"/></g><path d="${lm.d}" fill="none" stroke="${skLine}" stroke-width="${f(ink * 1.05)}" stroke-linejoin="round"/>`;
   const top = topSvg(S, B, uid), jac = jacketSvg(S, B, uid), bot = bottomsSvg(S, B, uid), arm = armorSvg(S, B, uid);
   let out = defs;
@@ -558,13 +604,20 @@ function renderFigure(S) {
   out += `<g transform="${headT}">${hb}</g></g>`.replace('</g></g>', '</g></g>');
   // body
   let bd = '';
-  for (const s of [1, -1]) { const Bs = sideB(B, s), legLm = limb(Bs.legPts, B.legW, { band: .3 }); bd += `<g transform="scale(${s},1)">${skinLimb(legLm, s, 'clL' + s)}<path d="M${f(Bs.K[0] - 10)},${f(Bs.K[1] - 4)}q10,10 20,0" stroke="${INK}" stroke-width="1.4" fill="none" opacity=".45"/></g>`; }
-  const tp = torsoPath(B, 0, { bust: S.bust });
-  bd += `<path d="${tp}" fill="${sk}" stroke="${INK}" stroke-width="${f(ink * 1.1)}" stroke-linejoin="round"/>` + shadeBand(tp, 'skb', B, 1, '#5a2c40');
+  // the whole body as one silhouette, painted in layers: base, core shadows, highlights, warm bounce, rim, contour
+  const BO = bodyOutline(B, S), mu = S.muscle;
+  let sh = '';
+  for (const s of [1, -1]) { const pt = BO.parts[s]; sh += `<g transform="scale(${s},1)">${limbShade(pt.leg, s)}${limbShade(pt.arm, s)}</g>`; }
+  sh += torsoShade(S, B, skSh, skHi);
+  if (S.rim > 0) sh += `<linearGradient id="rimB" gradientUnits="userSpaceOnUse" x1="${f(B.sw * .3)}" y1="0" x2="${f(B.sw + 40)}" y2="0"><stop offset="0" stop-color="${S.rimColor}" stop-opacity="0"/><stop offset="1" stop-color="${S.rimColor}"/></linearGradient><path d="${BO.d}" fill="none" stroke="url(#rimB)" stroke-width="${f(4 + 7 * S.rim)}" opacity=".55" filter="url(#soft2)" transform="translate(-3,0)"/>`;
+  bd += `<clipPath id="bodyC"><path d="${BO.d}"/></clipPath><path d="${BO.d}" fill="${sk}"/><g clip-path="url(#bodyC)">${sh}</g><path d="${BO.d}" fill="none" stroke="${skLine}" stroke-width="${f(ink * 1.05)}" stroke-linejoin="round"/>`;
+  // joints and small landmarks
+  for (const s of [1, -1]) { const { leg, Bs } = BO.parts[s], K = Bs.K, ki = Math.round(leg.c.length * .47), kc = leg.c[ki], kw = leg.W[ki];
+    bd += `<g transform="scale(${s},1)" fill="none" stroke="${skLine}" stroke-linecap="round" opacity=".5"><path d="M${f(kc[0] - kw * .5)},${f(kc[1] - 10)}q${f(kw * .5)},14 ${f(kw)},0" stroke-width="1.3"/><path d="M${f(kc[0] - kw * .4)},${f(kc[1] + 16)}q${f(kw * .4)},7 ${f(kw * .8)},0" stroke-width="1"/><path d="M${f(leg.Lp[Math.round(leg.Lp.length * .62)][0] + 4)},${f(leg.Lp[Math.round(leg.Lp.length * .62)][1])}q6,30 2,60" stroke-width="1" opacity=".6"/></g>`; }
+  bd += baseLayerSvg(S, B, BO);
   bd += bot.legs + arm.legs;
   for (const s of [1, -1]) bd += footSvg(B, S, s, S.shoes, S.cShoes, ink);
   // skin anatomy (seen when not covered)
-  const mu = S.muscle;
   bd += `<path d="M${f(-B.nw - 8)},${f(B.yN + 14)}Q${f(-B.cw * .4)},${f(B.yN + 6)} ${f(-B.cw * .7)},${f(B.yN + 18)}M${f(B.nw + 8)},${f(B.yN + 14)}Q${f(B.cw * .4)},${f(B.yN + 6)} ${f(B.cw * .7)},${f(B.yN + 18)}" stroke="${INK}" stroke-width="1.4" fill="none" opacity=".45"/>`;
   if (S.bust > .3) bd += `<path d="M${f(-B.cw * .85)},${f(B.yC + 10 + S.bust * 10)}C${f(-B.cw * .6)},${f(B.yC + 40 + S.bust * 20)} ${f(-B.cw * .2)},${f(B.yC + 40 + S.bust * 20)} -6,${f(B.yC + 14 + S.bust * 8)}M${f(B.cw * .85)},${f(B.yC + 10 + S.bust * 10)}C${f(B.cw * .6)},${f(B.yC + 40 + S.bust * 20)} ${f(B.cw * .2)},${f(B.yC + 40 + S.bust * 20)} 6,${f(B.yC + 14 + S.bust * 8)}" stroke="${INK}" stroke-width="1.6" fill="none" opacity=".55"/>`;
   else if (mu > .3) bd += `<path d="M${f(-B.cw * .8)},${f(B.yC + 10)}C${f(-B.cw * .5)},${f(B.yC + 34)} -12,${f(B.yC + 30)} 0,${f(B.yC + 6)}C12,${f(B.yC + 30)} ${f(B.cw * .5)},${f(B.yC + 34)} ${f(B.cw * .8)},${f(B.yC + 10)}" stroke="${INK}" stroke-width="1.5" fill="none" opacity="${f(.25 + mu * .3)}"/>`;
@@ -580,7 +633,9 @@ function renderFigure(S) {
   // arms (each side): skin, sleeves, armor, hands, held items
   for (const [s, idx] of [[1, 0], [-1, 1]]) {
     const armLm = limb(sideB(B, s).armPts, B.armW, { cap: .55 });
-    let a = `<g transform="scale(${s},1)">${skinLimb(armLm, s, 'clA' + s)}`;
+    // the arm again on top of torso clothing: same paint, contour only along its edges, so no seam shows at the shoulder
+    const inn = armLm.Lp.slice(Math.round(armLm.Lp.length * .22));
+    let a = `<g transform="scale(${s},1)"><clipPath id="clA${s}"><path d="${armLm.d}"/></clipPath><path d="${armLm.d}" fill="${sk}"/><g clip-path="url(#clA${s})">${limbShade(armLm, s)}</g><path d="${armLm.outer}" fill="none" stroke="${skLine}" stroke-width="${f(ink * 1.05)}" stroke-linecap="round"/><path d="${smoothOpen(inn)}" fill="none" stroke="${skLine}" stroke-width="${f(ink * 1.05)}" stroke-linecap="round"/>`;
     const elb = armLm.c[Math.round(armLm.c.length * .5)];
     a += `<path d="M${f(elb[0] - 6)},${f(elb[1] - 6)}q6,6 2,14" stroke="${INK}" stroke-width="1.3" fill="none" opacity=".45"/>`;
     a += top.arms[idx] + jac.arms[idx] + arm.arms[idx] + '</g>';
@@ -634,6 +689,38 @@ function renderFigure(S) {
   out += `<g transform="${headT}" class="headbob">${hd}</g>`;
   out += `<g class="aura">${auraFront(S, B)}</g>`;
   return { svg: tintLines(out), B };
+}
+// soft form shadows and anatomy on the torso
+function torsoShade(S, B, skSh, skHi) {
+  const { nw, yN, yS, yA, yC, yW, yH, yX, sw, cw, ww, hw } = B, bu = S.bust, mu = S.muscle;
+  let g = '';
+  g += `<path d="M${f(cw * .35)},${f(yN)}C${f(cw * .75)},${f(yC)} ${f(ww * .5)},${f(yW)} ${f(hw * .55)},${f(yX + 30)}L${f(sw + 90)},${f(yX + 30)}L${f(sw + 90)},${f(yN - 30)}Z" fill="${skSh}" opacity=".55" filter="url(#soft)"/>`;
+  g += `<ellipse cx="4" cy="${f(yN + 16)}" rx="${f(nw + 30)}" ry="20" fill="${skSh}" opacity=".5" filter="url(#soft2)"/>`;
+  g += `<ellipse cx="${f(-cw * .45)}" cy="${f(yA + 10)}" rx="${f(cw * .35)}" ry="46" fill="${skHi}" opacity=".3" filter="url(#soft)"/>`;
+  g += `<ellipse cx="${f(-ww * .45)}" cy="${f(yW + 40)}" rx="${f(ww * .35)}" ry="70" fill="${skHi}" opacity=".18" filter="url(#soft)"/>`;
+  // under the chest
+  const cy = yC + 12 + bu * 18;
+  g += `<path d="M${f(-cw * .9)},${f(cy - 6)}C${f(-cw * .55)},${f(cy + 26 + bu * 14)} ${f(-cw * .15)},${f(cy + 24 + bu * 14)} 0,${f(cy)}C${f(cw * .15)},${f(cy + 24 + bu * 14)} ${f(cw * .55)},${f(cy + 26 + bu * 14)} ${f(cw * .9)},${f(cy - 6)}" fill="none" stroke="${skSh}" stroke-width="${f(10 + bu * 8)}" opacity=".45" filter="url(#soft2)"/>`;
+  // ribcage edge, waist, hip bones, navel
+  g += `<path d="M${f(-cw * .55)},${f(yC + 70)}Q0,${f(yC + 40 + mu * 6)} ${f(cw * .55)},${f(yC + 70)}" fill="none" stroke="${skSh}" stroke-width="12" opacity="${f(.12 + mu * .15)}" filter="url(#soft2)"/>`;
+  for (const s of [-1, 1]) g += `<path d="M${f(s * ww * .95)},${f(yW + 30)}C${f(s * hw * .75)},${f(yH + 10)} ${f(s * hw * .45)},${f(yX - 40)} ${f(s * 16)},${f(yX + 4)}" fill="none" stroke="${skSh}" stroke-width="7" opacity="${f(.15 + mu * .25)}" filter="url(#soft2)"/>`;
+  g += `<path d="M0,${f(yW + 22)}q-4,8 0,14q4,-6 0,-14z" fill="${skSh}" opacity=".7"/>`;
+  return g;
+}
+// what a hero wears under everything: fitted athletic shorts and, if chosen, a sports top
+function baseLayerSvg(S, B, BO) {
+  const col = S.cBase || '#4a4550', ink = S.inkW, { yW, yX, yA, yC, nw, cw, yN } = B, hemY = yX + 40;
+  let g = `<g clip-path="url(#bodyC)"><path d="M-900,${f(yW + 34)}Q0,${f(yW + 26)} 900,${f(yW + 34)}V${f(hemY)}H-900Z" fill="${col}"/>`;
+  g += `<path d="M-900,${f(yW + 34)}Q0,${f(yW + 26)} 900,${f(yW + 34)}" fill="none" stroke="${shadeC(col, .45)}" stroke-width="10"/><path d="M-900,${f(hemY - 2)}H900" stroke="${shadeC(col, .5)}" stroke-width="${f(ink * 1.2)}"/>`;
+  g += `<path d="M-14,${f(yX + 4)}Q0,${f(yX + 16)} 14,${f(yX + 4)}" fill="none" stroke="${shadeC(col, .5)}" stroke-width="1.6"/><path d="M-30,${f(yX + 8)}L-60,${f(hemY - 4)}M30,${f(yX + 8)}L60,${f(hemY - 4)}" stroke="${shadeC(col, .4)}" stroke-width="1.2" opacity=".6"/>`;
+  g += `<path d="M0,${f(yW + 40)}V${f(yX + 10)}" stroke="${shadeC(col, .35)}" stroke-width="1.4" opacity=".7"/><path d="M${f(B.hw * .2)},${f(yW + 40)}C${f(B.hw * .6)},${f(yX - 40)} ${f(B.hw)},${f(yX)} ${f(B.hw + 60)},${f(hemY)}L900,${f(hemY)}L900,${f(yW)}Z" fill="#2a1648" opacity=".22" filter="url(#soft2)"/></g>`;
+  const top = S.baseTop ?? (S.bust > .3);
+  if (top) {
+    const by = yC + 30 + S.bust * 14, sc = yA - 4 - S.bust * 4;
+    g += `<clipPath id="tsoC"><path d="${torsoPath(B, 0, { bust: S.bust })}"/></clipPath><g clip-path="url(#tsoC)"><path d="M-900,${f(sc - 26)}L${f(-cw * .62)},${f(sc - 26)}C${f(-cw * .45)},${f(sc + 26)} ${f(cw * .45)},${f(sc + 26)} ${f(cw * .62)},${f(sc - 26)}L900,${f(sc - 26)}V${f(by)}Q0,${f(by + 8)} -900,${f(by)}Z" fill="${col}" stroke="${shadeC(col, .5)}" stroke-width="${f(ink)}"/><path d="M-900,${f(by - 10)}Q0,${f(by - 2)} 900,${f(by - 10)}" stroke="${shadeC(col, .45)}" stroke-width="8" fill="none"/><path d="M${f(cw * .2)},${f(sc)}C${f(cw * .7)},${f(yC)} ${f(cw * .9)},${f(by - 30)} ${f(cw + 30)},${f(by)}L900,${f(by)}L900,${f(sc - 40)}Z" fill="#2a1648" opacity=".22" filter="url(#soft2)"/></g>`;
+    for (const s of [-1, 1]) g += `<path d="M${f(s * (nw + 12))},${f(yN + 6)}C${f(s * (nw + 22))},${f(yN + 40)} ${f(s * cw * .62)},${f(sc - 50)} ${f(s * cw * .66)},${f(sc - 20)}" fill="none" stroke="${shadeC(col, .5)}" stroke-width="${f(14 + ink)}" stroke-linecap="round"/><path d="M${f(s * (nw + 12))},${f(yN + 6)}C${f(s * (nw + 22))},${f(yN + 40)} ${f(s * cw * .62)},${f(sc - 50)} ${f(s * cw * .66)},${f(sc - 20)}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round"/>`;
+  }
+  return g;
 }
 // recolour black contours into a darker shade of whatever they outline, like painted line art
 function tintLines(svg) {

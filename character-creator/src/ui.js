@@ -46,7 +46,7 @@ const DEF = {
   seed: 21, house: 'hephaestus', cls: 'daedalean', houseColor: '#a1532a', houseColor2: '#ff9a3d', campName: 'Camp Aegis',
   name: 'Amara Diallo', pronouns: 'she/her', age: 16, city: 'newyork', claimed: 3, traits: ['clever', 'stubborn', 'protective'], flaw: 1, goal: 'Build something that makes her father finally notice her.',
   race: 'human', raceMark: 'none', tusks: 0, fangs: false,
-  height: 7.2, headScale: 1, shoulders: .98, chest: 1, bust: .4, waist: .92, hips: 1.08, torsoLen: 1, legLen: 1, armLen: 1, armThick: 1.02, thigh: 1.05, calf: 1, muscle: .5, neckW: .95, neckLen: 1, handSize: 1, footSize: 1, stance: .2, armAngle: 9, pose: .6,
+  height: 7.2, headScale: 1, shoulders: .98, chest: 1, bust: .4, waist: .92, hips: 1.08, torsoLen: 1, legLen: 1, armLen: 1, armThick: 1.02, thigh: 1.05, calf: 1, muscle: .5, neckW: .95, neckLen: 1, handSize: 1, footSize: 1, stance: .2, armAngle: 9, pose: .6, baseTop: true, cBase: '#4a4550',
   faceW: .96, cheek: .98, jaw: .74, chinW: .26, chinL: 2, forehead: 0, headY: 0, tilt: -1,
   skin: '#71432a', ears: 'human', earSize: 1, earY: 0,
   eyeShape: 'almond', eyeSize: 1.06, eyeSpace: 1, eyeTilt: 3, eyeY: 0, eyeOpen: .95, eyeColor: '#6b3f22', eyeColor2: '#3f7fb5', hetero: false, irisSize: 1.02, pupil: 'round', pupilSize: 1, gaze: 0, lashes: 1.1, liner: 0, eyeGlow: false, solidEyes: false,
@@ -61,7 +61,7 @@ const DEF = {
   handR: 'hammer', handL: 'wrench', quiver: false, belt: 'tools', satchel: false, necklace: 'none',
   headwear: 'goggles', cHat: '#2c2b36', glasses: 'none', mask: 'none', cMask: '#16151c',
   aura: 'embers', auraAmt: .5, magic: '#ff8a3d',
-  scene: 'forest', bgA: '#2b3a2a', bgB: '#ffb347', camera: 'upper', inkW: 1.7, rim: .5, rimColor: '#ffb347', animate: true,
+  scene: 'forest', bgA: '#2b3a2a', bgB: '#ffb347', camera: 'full', inkW: 1.7, rim: .5, rimColor: '#ffb347', animate: true,
 };
 const opt = arr => arr.map(v => Array.isArray(v) ? v : [v, cap(v.replace(/_/g, ' '))]);
 const L = (o, labels) => opt(o).map(([v, l]) => [v, (labels && labels[v]) || l]);
@@ -104,6 +104,7 @@ const TABS = [
     { h: 'Piercings', c: [{ t: 'chips', k: 'earring', o: [['none', 'No earrings'], ['studs', 'Studs'], ['hoops', 'Hoops'], ['stack', 'Stacked'], ['drop', 'Crystal drop']] }, { t: 'chips', k: 'pierceNose', o: [['none', 'No nose piercing'], ['stud', 'Nose stud'], ['ring', 'Nose ring'], ['septum', 'Septum']] }, { t: 'chips', k: 'pierceLip', o: [['none', 'No lip piercing'], ['ring', 'Lip ring'], ['stud', 'Labret']] }, { t: 'toggle', k: 'pierceBrow', l: 'Brow ring' }] },
   ] },
   { id: 'outfit', label: 'Outfit', groups: [
+    { h: 'Base layer', c: [{ t: 'toggle', k: 'baseTop', l: 'Sports top under everything' }, { t: 'swatch', k: 'cBase', l: 'Base layer colour', o: ['#4a4550', '#1f1d24', '#f3eee4', '#2f4a6b', '#6b2f3a', '#3f5a3a', '#c2526a', '#e9b949'] }] },
     { h: 'Top', c: [{ t: 'chips', k: 'top', o: L(['none', 'camptee', 'tee', 'tank', 'crop', 'longsleeve', 'henley', 'shirt', 'turtleneck', 'hoodie', 'sweater', 'chiton'], { camptee: 'Camp tee', longsleeve: 'Long sleeve', chiton: 'Greek chiton', crop: 'Crop top' }) }, { t: 'swatch', k: 'cTop', l: 'Top colour', o: CLOTH }, { t: 'text', k: 'campName', l: 'Camp name on the camp tee' }] },
     { h: 'Jacket', c: [{ t: 'chips', k: 'jacket', o: L(['none', 'denim', 'leather', 'bomber', 'varsity', 'puffer', 'windbreaker', 'coat'], { coat: 'Long coat' }) }, { t: 'toggle', k: 'open', l: 'Wear it open' }, { t: 'swatch', k: 'cJacket', l: 'Jacket colour', o: CLOTH }] },
     { h: 'Bottoms', c: [{ t: 'chips', k: 'bottom', o: L(['none', 'jeans', 'cargo', 'joggers', 'leggings', 'shorts', 'bermuda', 'skirt', 'pleated', 'chitonskirt'], { chitonskirt: 'Long Greek skirt', pleated: 'Pleated skirt', bermuda: 'Long shorts' }) }, { t: 'toggle', k: 'rips', l: 'Ripped knees (jeans)' }, { t: 'swatch', k: 'cBottom', l: 'Bottoms colour', o: CLOTH.concat(['#3b5a86', '#22344f']) }] },
@@ -197,7 +198,7 @@ function randomFace() {
   S.browColor = lum(S.hairColor) > .6 ? shadeC(S.hairColor, .4) : S.hairColor; S.beardColor = S.hairColor;
   S.beard = S.pronouns === 'he/him' && S.age > 16 && Math.random() < .35 ? pick(['stubble', 'goatee', 'full', 'chinstrap']) : 'none';
 }
-function randomBody() { const p = pick(Object.keys(BODY_PRESETS)); Object.assign(S, { height: 7.6, headScale: 1, legLen: 1, armLen: 1, bust: S.pronouns === 'she/her' ? rr(.2, .8) : 0, neckW: 1 }, BODY_PRESETS[p]); S.height += rr(-.3, .3); S.stance = rr(0, .6); }
+function randomBody() { const p = pick(Object.keys(BODY_PRESETS)); Object.assign(S, { baseTop: S.pronouns !== 'he/him', height: 7.6, headScale: 1, legLen: 1, armLen: 1, bust: S.pronouns === 'she/her' ? rr(.2, .8) : 0, neckW: 1 }, BODY_PRESETS[p]); S.height += rr(-.3, .3); S.stance = rr(0, .6); }
 function randomFit() {
   applyClass(S.cls);
   S.cTop = pick(CLOTH); S.cBottom = pick(['#3b5a86', '#22344f', '#16151c', '#5a5a4a', '#6b4630', '#c9b28e', '#2c2b36']); S.cJacket = pick(CLOTH); S.cShoes = pick(CLOTH); S.cTrim = pick(['#6b4630', '#4b3022', '#7a2430', '#2c2b36']);
@@ -306,7 +307,7 @@ function onClick(e) {
   if (d.k && d.v !== undefined) { snap(); S[d.k] = typeof DEF[d.k] === 'number' ? +d.v : d.v; buildPanel(); draw(); return; }
   if (d.multi) { snap(); const arr = S[d.multi], i = arr.indexOf(d.v); if (i >= 0) arr.splice(i, 1); else { arr.push(d.v); if (arr.length > +d.max) arr.shift(); } buildPanel(); draw(); return; }
   if (d.mood) { snap(); Object.assign(S, MOODS[d.mood]); draw(); return; }
-  if (d.body) { snap(); Object.assign(S, { height: 7.6, headScale: 1, legLen: 1, armLen: 1, neckW: 1, bust: S.bust }, BODY_PRESETS[d.body]); buildPanel(); draw(); return; }
+  if (d.body) { snap(); Object.assign(S, { baseTop: S.pronouns !== 'he/him', height: 7.6, headScale: 1, legLen: 1, armLen: 1, neckW: 1, bust: S.bust }, BODY_PRESETS[d.body]); buildPanel(); draw(); return; }
   if (d.scene) { snap(); [S.scene, S.bgA, S.bgB] = SCENES[d.scene]; buildPanel(); draw(); return; }
   const a = d.act; if (!a) return;
   if (a === 'random') { snap(); randomHero(); buildPanel(); draw(); }
